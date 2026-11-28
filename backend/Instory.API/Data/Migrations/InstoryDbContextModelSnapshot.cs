@@ -357,6 +357,14 @@ namespace Instory.API.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CallDurationSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("call_duration_seconds");
+
+                    b.Property<Guid?>("CallId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("call_id");
+
                     b.Property<int>("ChatId")
                         .HasColumnType("integer")
                         .HasColumnName("chat_id");
@@ -368,6 +376,10 @@ namespace Instory.API.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<bool>("IsCallSummary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_call_summary");
 
                     b.Property<string>("MediaUrl")
                         .HasMaxLength(512)
@@ -383,6 +395,9 @@ namespace Instory.API.Data.Migrations
                         .HasColumnName("updated_at");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CallId")
+                        .IsUnique();
 
                     b.HasIndex("ChatId");
 

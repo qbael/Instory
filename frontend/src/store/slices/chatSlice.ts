@@ -59,6 +59,21 @@ export const sendMediaMessage = createAsyncThunk(
   },
 );
 
+function compareMessages(left: ChatMessage, right: ChatMessage) {
+  return Date.parse(left.createdAt) - Date.parse(right.createdAt) || left.id - right.id;
+}
+
+function upsertMessage(state: ChatState, message: ChatMessage) {
+  const messages = state.messages[message.chatId] ?? [];
+  if (!messages.some(item => item.id === message.id)) {
+    state.messages[message.chatId] = [...messages, message].sort(compareMessages);
+  }
+  const chat = state.chats.find(item => item.id === message.chatId);
+  if (chat && (!chat.lastMessage || compareMessages(chat.lastMessage, message) <= 0)) {
+    chat.lastMessage = message;
+  }
+}
+
 const chatSlice = createSlice({
   name: 'chat',
   initialState,
@@ -67,17 +82,7 @@ const chatSlice = createSlice({
       state.activeChatId = action.payload;
     },
     receiveMessage(state, action: PayloadAction<ChatMessage>) {
-      const msg = action.payload;
-      const list = state.messages[msg.chatId] ?? [];
-      // Avoid duplicates
-      if (!list.find((m) => m.id === msg.id)) {
-        state.messages[msg.chatId] = [...list, msg];
-      }
-      // Update last message in chat list
-      const chat = state.chats.find((c) => c.id === msg.chatId);
-      if (chat) {
-        chat.lastMessage = msg;
-      }
+      upsertMessage(state, action.payload);
     },
     clearError(state) {
       state.error = null;
@@ -105,7 +110,11 @@ const chatSlice = createSlice({
       })
       .addCase(fetchChatMessages.fulfilled, (state, action) => {
         state.isLoadingMessages = false;
-        state.messages[action.payload.chatId] = action.payload.messages;
+        const { chatId, messages } = action.payload;
+        const savedIds = new Set(messages.map(message => message.id));
+        const receivedDuringFetch = (state.messages[chatId] ?? [])
+          .filter(message => !savedIds.has(message.id));
+        state.messages[chatId] = [...messages, ...receivedDuringFetch].sort(compareMessages);
       })
       .addCase(fetchChatMessages.rejected, (state) => {
         state.isLoadingMessages = false;
@@ -117,13 +126,7 @@ const chatSlice = createSlice({
       })
       .addCase(sendMessage.fulfilled, (state, action) => {
         state.isSending = false;
-        const msg = action.payload;
-        const list = state.messages[msg.chatId] ?? [];
-        if (!list.find((m) => m.id === msg.id)) {
-          state.messages[msg.chatId] = [...list, msg];
-        }
-        const chat = state.chats.find((c) => c.id === msg.chatId);
-        if (chat) chat.lastMessage = msg;
+        upsertMessage(state, action.payload);
       })
       .addCase(sendMessage.rejected, (state) => {
         state.isSending = false;
@@ -135,13 +138,7 @@ const chatSlice = createSlice({
       })
       .addCase(sendMediaMessage.fulfilled, (state, action) => {
         state.isSending = false;
-        const msg = action.payload;
-        const list = state.messages[msg.chatId] ?? [];
-        if (!list.find((m) => m.id === msg.id)) {
-          state.messages[msg.chatId] = [...list, msg];
-        }
-        const chat = state.chats.find((c) => c.id === msg.chatId);
-        if (chat) chat.lastMessage = msg;
+        upsertMessage(state, action.payload);
       })
       .addCase(sendMediaMessage.rejected, (state) => {
         state.isSending = false;

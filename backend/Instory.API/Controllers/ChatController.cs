@@ -44,6 +44,8 @@ public class ChatController : ControllerBase
                 SenderAvatar = m.Sender != null ? m.Sender.AvatarUrl : null,
                 Content = m.Content,
                 MediaUrl = m.MediaUrl,
+                IsCallSummary = m.IsCallSummary,
+                CallDurationSeconds = m.CallDurationSeconds,
                 CreatedAt = m.CreatedAt
             }).FirstOrDefault()
         }));
@@ -65,6 +67,8 @@ public class ChatController : ControllerBase
                 SenderAvatar = m.Sender?.AvatarUrl,
                 Content = m.Content,
                 MediaUrl = m.MediaUrl,
+                IsCallSummary = m.IsCallSummary,
+                CallDurationSeconds = m.CallDurationSeconds,
                 CreatedAt = m.CreatedAt
             }));
         }
@@ -126,6 +130,7 @@ public class ChatController : ControllerBase
                 SenderAvatar = message.Sender?.AvatarUrl,
                 Content = message.Content,
                 MediaUrl = message.MediaUrl,
+                IsCallSummary = message.IsCallSummary,
                 CreatedAt = message.CreatedAt
             };
 
@@ -153,6 +158,7 @@ public class ChatController : ControllerBase
                 SenderAvatar = message.Sender?.AvatarUrl,
                 Content = message.Content,
                 MediaUrl = message.MediaUrl,
+                IsCallSummary = message.IsCallSummary,
                 CreatedAt = message.CreatedAt
              };
 
