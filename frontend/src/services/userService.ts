@@ -16,6 +16,10 @@ export const userService = {
     return api.get<UserProfile>(`${BASE}/${username}`);
   },
 
+  getProfileById(id: number, signal: AbortSignal) {
+    return api.get<UserProfile>(`${BASE}/id/${id}`, { signal });
+  },
+
   updateProfile(formData: FormData) {
     return api.put<User>(`${BASE}/me`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

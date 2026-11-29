@@ -70,17 +70,28 @@ try {
     assert.notEqual(sender.user.id, recipient.user.id);
     manifest.userIds = sessions.map(session => session.user.id);
     for (const [name, session, label] of [['chat', recipient, 'recipient chat'],
-      ['notifications', recipient, 'recipient notifications'], ['notifications', sender, 'author notifications']]) {
+      ['notifications', recipient, 'recipient notifications'], ['notifications', sender, 'author notifications'],
+      ['calls', sender, 'sender calls'], ['calls', recipient, 'recipient calls']]) {
       const hub = new HubConnectionBuilder().withUrl(site.origin + '/hubs/' + name, {
         headers: { Cookie: session.cookie },
         transport: HttpTransportType.WebSockets, skipNegotiation: true,
-      }).configureLogging(LogLevel.None).build();
+      }).withKeepAliveInterval(3000).configureLogging(LogLevel.None).build();
       hubs.push(hub);
       await bounded(hub.start(), label + ' WSS connection');
       console.log(`PASS ${label} actual authenticated WSS handshake`);
     }
     const chat = await request(site.origin, sender, 'POST', '/api/v1/chat/direct/' + recipient.user.id);
     manifest.chatIds.push(chat.id);
+    const inviteEvent = waitFor(hubs[4], 'CallUpdated', value =>
+      value.chatId === chat.id && value.callerId === sender.user.id && value.status === 'ringing');
+    const call = await bounded(hubs[3].invoke('StartCall', chat.id, randomUUID()), 'start audio call');
+    assert.equal((await inviteEvent).callId, call.callId);
+    assert.equal((await bounded(hubs[4].invoke('GetIncomingCall'), 'read current invitation')).callId, call.callId);
+    const declinedEvent = waitFor(hubs[3], 'CallUpdated', value => value.callId === call.callId && value.endReason === 'declined');
+    await bounded(hubs[4].invoke('DeclineCall', call.callId), 'decline audio call');
+    await declinedEvent;
+    console.log('PASS call invitation and decline over authenticated WSS');
+
     const marker = 'realtime-smoke-' + randomUUID();
     const messageEvent = waitFor(hubs[0], 'ReceiveMessage', message => message.content === marker && message.senderId === sender.user.id);
     const notificationEvent = waitFor(hubs[1], 'ReceiveNotification', notification =>

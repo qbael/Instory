@@ -17,6 +17,8 @@ public class ChatMessageResponseDto
     public string? SenderAvatar { get; set; }
     public string? Content { get; set; }
     public string? MediaUrl { get; set; }
+    public bool IsCallSummary { get; set; }
+    public int? CallDurationSeconds { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

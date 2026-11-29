@@ -18,6 +18,8 @@ export interface ChatMessage {
   content: string | null;
   mediaUrl: string | null;
   createdAt: string;
+  isCallSummary?: boolean;
+  callDurationSeconds?: number | null;
 }
 
 export interface Chat {

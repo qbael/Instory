@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState, useCallback} from 'react';
-import {Send, ImagePlus, X, MessageCircle, ArrowLeft, Users, Search, Check} from 'lucide-react';
+import {Send, ImagePlus, X, MessageCircle, ArrowLeft, Users, Search, Check, Phone, Video} from 'lucide-react';
 import {useAppDispatch, useAppSelector} from '@/store';
 import {
     fetchUserChats,
@@ -9,6 +9,7 @@ import {
     setActiveChatId,
 } from '@/store/slices/chatSlice';
 import {useChatSignalR} from '@/hooks/useChatSignalR';
+import {useAudioCall} from '@/features/calls/useAudioCall';
 import {Avatar} from '@/components/ui/Avatar';
 import {chatService} from '@/services/chatService';
 import type {Chat, Friend} from '@/types/chat';
@@ -21,6 +22,17 @@ function formatTime(iso: string) {
         hour: '2-digit',
         minute: '2-digit',
     });
+}
+
+function formatCallDuration(totalSeconds: number) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor(totalSeconds / 60) % 60;
+    const seconds = totalSeconds % 60;
+    const parts = [];
+    if (hours > 0) parts.push(`${hours} giờ`);
+    if (minutes > 0 || hours > 0) parts.push(`${minutes} phút`);
+    parts.push(`${seconds} giây`);
+    return parts.join(' ');
 }
 
 function formatDate(iso: string) {
@@ -117,6 +129,8 @@ function MessageBubble({
                            time,
                            senderName,
                            senderAvatar,
+                           isCallSummary,
+                           callDurationSeconds,
                        }: {
     isMine: boolean;
     content: string | null;
@@ -124,17 +138,20 @@ function MessageBubble({
     time: string;
     senderName: string | null;
     senderAvatar: string | null;
+    isCallSummary?: boolean;
+    callDurationSeconds?: number | null;
 }) {
+    const CallIcon = content === 'Cuộc gọi video đã kết thúc' ? Video : Phone;
     return (
         <div className={`flex items-end gap-2 ${isMine ? 'flex-row-reverse' : 'flex-row'}`}>
             {!isMine && (
                 <Avatar src={senderAvatar} alt={senderName ?? ''} size="xs"/>
             )}
             <div
-                className={`flex max-w-[65%] flex-col gap-1 ${isMine ? 'items-end' : 'items-start'}`}
+                className={`flex min-w-0 flex-col gap-1 ${isCallSummary ? 'max-w-[85%]' : 'max-w-[65%]'} ${isMine ? 'items-end' : 'items-start'}`}
             >
                 {!isMine && (
-                    <p className="px-1 text-[10px] font-semibold" style={{color: '#262626'}}>
+                    <p className="px-1 text-[10px] font-semibold text-text-primary">
                         {senderName}
                     </p>
                 )}
@@ -146,21 +163,27 @@ function MessageBubble({
                         style={{maxWidth: '260px', maxHeight: '320px'}}
                     />
                 )}
-                {content && (
-                    <div
-                        className="rounded-2xl px-4 py-2.5 text-[14px] leading-5"
-                        style={
-                            isMine
-                                ? {background: '#0095f6', color: '#fff'}
-                                : {background: '#efefef', color: '#262626'}
-                        }
-                    >
-                        {content}
+                {content && (isCallSummary ? (
+                    <div className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${isMine
+                        ? 'border-primary/20 bg-primary/10' : 'border-border bg-bg'}`}>
+                        <span className={`grid size-9 shrink-0 place-items-center rounded-full ${isMine
+                            ? 'bg-primary/15 text-text-link' : 'bg-bg-card text-text-primary'}`}>
+                            <CallIcon size={17} aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                            <p className="text-sm leading-5 font-semibold text-text-primary">{content}</p>
+                            {callDurationSeconds != null && <time dateTime={`PT${callDurationSeconds}S`} className="mt-0.5 block text-xs tabular-nums text-text-primary/70">
+                                {formatCallDuration(callDurationSeconds)}
+                            </time>}
+                        </div>
                     </div>
-                )}
-                <span className="px-1 text-[11px]" style={{color: '#8e8e8e'}}>
-          {formatTime(time)}
-        </span>
+                ) : (
+                    <div className={`rounded-2xl px-4 py-2.5 text-[14px] leading-5 ${isMine
+                        ? 'bg-primary text-white' : 'bg-border/45 text-text-primary'}`}>{content}</div>
+                ))}
+                <time dateTime={time} className="px-1 text-[11px] text-text-secondary">
+                    {formatTime(time)}
+                </time>
             </div>
         </div>
     );
@@ -173,6 +196,11 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
     const currentUser = useAppSelector((s) => s.auth.user);
     const chat = useAppSelector((s) => s.chat.chats.find((c) => c.id === chatId));
     const messages = useAppSelector((s) => s.chat.messages[chatId] ?? []);
+    const {canStart, videoEnabled, groupCalls, refreshGroup, start: startCall, startVideo} = useAudioCall();
+    const isGroup = chat?.type === 'Group';
+    const groupCall = isGroup ? groupCalls.get(chatId) : undefined;
+    const groupLabel = groupCall ? `Tham gia gọi nhóm (${groupCall.participants.length})` : 'Gọi nhóm';
+    const peer = chat?.participants.find(person => person.userId !== currentUser?.id);
     const isSending = useAppSelector((s) => s.chat.isSending);
     const isLoadingMessages = useAppSelector((s) => s.chat.isLoadingMessages);
 
@@ -180,6 +208,10 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
     const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
     const fileRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (isGroup && canStart) refreshGroup(chatId);
+    }, [isGroup, canStart, chatId, refreshGroup]);
 
     useEffect(() => {
         dispatch(fetchChatMessages(chatId));
@@ -250,6 +282,43 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
                         </p>
                     )}
                 </div>
+                {isGroup && (
+                    <button
+                        type="button"
+                        disabled={!canStart}
+                        onClick={() => startCall(chatId, undefined, groupCall?.callId)}
+                        className="ml-auto inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-text-primary hover:bg-bg disabled:opacity-40"
+                    >
+                        <Phone size={16} aria-hidden />
+                        {groupLabel}
+                    </button>
+                )}
+                {chat?.type === 'Direct' && peer && (
+                    <div className="ml-auto flex items-center gap-1">
+                        <button
+                            type="button"
+                            aria-label="Gọi thoại"
+                            title="Gọi thoại"
+                            disabled={!canStart}
+                            onClick={() => startCall(chatId, peer.userId)}
+                            className="rounded-full p-2 text-text-primary hover:bg-bg disabled:opacity-40"
+                        >
+                            <Phone size={20} aria-hidden />
+                        </button>
+                        {videoEnabled && (
+                            <button
+                                type="button"
+                                aria-label="Gọi video"
+                                title="Gọi video"
+                                disabled={!canStart}
+                                onClick={() => startVideo(chatId, peer.userId)}
+                                className="rounded-full p-2 text-text-primary hover:bg-bg disabled:opacity-40"
+                            >
+                                <Video size={20} aria-hidden />
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
             
             <div className="flex-1 overflow-y-auto px-4 py-4" style={{background: '#fff'}}>
@@ -262,17 +331,22 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
                     </div>
                 ) : (
                     <div className="flex flex-col gap-2">
-                        {messages.map((msg) => (
-                            <MessageBubble
-                                key={msg.id}
-                                isMine={msg.senderId === currentUser?.id}
-                                content={msg.content}
-                                mediaUrl={msg.mediaUrl}
-                                time={msg.createdAt}
-                                senderName={msg.senderName}
-                                senderAvatar={msg.senderAvatar}
-                            />
-                        ))}
+                        {messages.map((msg) => {
+                            const sender = msg.isCallSummary ? chat?.participants.find(person => person.userId === msg.senderId) : undefined;
+                            return (
+                                <MessageBubble
+                                    key={msg.id}
+                                    isMine={msg.senderId === currentUser?.id}
+                                    content={msg.content}
+                                    mediaUrl={msg.mediaUrl}
+                                    time={msg.createdAt}
+                                    senderName={msg.senderName ?? sender?.fullName ?? sender?.username ?? null}
+                                    senderAvatar={msg.senderAvatar ?? sender?.avatarUrl ?? null}
+                                    isCallSummary={msg.isCallSummary}
+                                    callDurationSeconds={msg.callDurationSeconds}
+                                />
+                            );
+                        })}
                         <div ref={bottomRef}/>
                     </div>
                 )}

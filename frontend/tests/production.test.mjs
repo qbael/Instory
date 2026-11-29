@@ -79,3 +79,103 @@ test('same-origin configuration and cookie-session recovery', async () => {
     await server.close();
   }
 });
+
+test('a cancelled call stops media granted after the permission prompt', async () => {
+  const server = await createServer({ envDir: false, server: { middlewareMode: true } });
+  try {
+    const { AudioCall } = await server.ssrLoadModule('/src/features/calls/AudioCall.ts');
+    const microphone = Promise.withResolvers();
+    const navigatorProperty = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { mediaDevices: { getUserMedia: () => microphone.promise } },
+    });
+    const originalPeer = globalThis.RTCPeerConnection;
+    globalThis.RTCPeerConnection = class {};
+    try {
+      const invoke = test.mock.fn();
+      const stop = test.mock.fn();
+      const rendered = [];
+      const call = new AudioCall({ state: 'Connected', invoke },
+        2, (view, busy) => rendered.push({ view, busy }), assert.fail, {});
+      const invitation = {
+        callId: 'a-direct-call', chatId: 8, kind: 'direct', media: 'audio', callerId: 1,
+        status: 'ringing', revision: 1, participants: [{ userId: 1, muted: false }],
+      };
+
+      call.receiveUpdate(invitation);
+      const accept = call.accept();
+      call.receiveUpdate({ ...invitation, status: 'ended', revision: 2, endReason: 'cancelled' });
+      microphone.resolve({ getTracks: () => [{ stop }] });
+      await accept;
+
+      assert.equal(stop.mock.callCount(), 1);
+      assert.equal(invoke.mock.callCount(), 0);
+      assert.deepEqual(rendered.at(-1), { view: null, busy: false });
+    } finally {
+      if (originalPeer === undefined) delete globalThis.RTCPeerConnection;
+      else globalThis.RTCPeerConnection = originalPeer;
+      Object.defineProperty(globalThis, 'navigator', navigatorProperty);
+    }
+  } finally {
+    await server.close();
+  }
+});
+
+test('call updates keep mute fail-safe and release capture for a replacement session', async () => {
+  const server = await createServer({ envDir: false, server: { middlewareMode: true } });
+  const originalMedia = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+  const originalPeer = globalThis.RTCPeerConnection;
+  const originalStream = globalThis.MediaStream;
+  const tracks = ['audio', 'video'].map(kind => ({
+    kind, enabled: true, stopped: false,
+    stop() { this.stopped = true; },
+  }));
+  class MockStream {
+    constructor(items) { this.items = items; }
+    getTracks() { return this.items; }
+    getAudioTracks() { return this.items.filter(track => track.kind === 'audio'); }
+    getVideoTracks() { return this.items.filter(track => track.kind === 'video'); }
+  }
+
+  try {
+    const { AudioCall } = await server.ssrLoadModule('/src/features/calls/AudioCall.ts');
+    globalThis.RTCPeerConnection = class {};
+    globalThis.MediaStream = MockStream;
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true, value: { getUserMedia: async () => new MockStream(tracks) },
+    });
+    let view;
+    const initial = {
+      callId: 'old', chatId: 8, kind: 'direct', media: 'video', callerId: 1, status: 'ringing',
+      revision: 1, participants: [{ userId: 1, participationId: 'one', cameraOn: true, muted: false }],
+    };
+    const hub = {
+      state: 'Connected',
+      invoke: async method => {
+        if (method === 'SetMuted') throw new Error('Signaling send failed');
+        return initial;
+      },
+    };
+    const call = new AudioCall(hub, 1, next => { view = next; }, () => {}, {});
+    await call.startVideo(8, 2);
+    call.local.session = { ...initial, status: 'active' };
+    await call.toggleMute();
+    assert.equal(tracks[0].enabled, false);
+
+    call.receiveUpdate({ ...initial, callId: 'new', media: 'audio', callerId: 2, revision: 3 });
+    call.receiveUpdate({ ...initial, status: 'ended', revision: 2, participants: [] });
+    assert.equal(view.phase, 'incoming');
+    assert.equal(view.media, 'audio');
+    assert.ok(tracks.every(track => track.stopped));
+    call.reset();
+  } finally {
+    if (originalMedia) Object.defineProperty(navigator, 'mediaDevices', originalMedia);
+    else delete navigator.mediaDevices;
+    if (originalPeer === undefined) delete globalThis.RTCPeerConnection;
+    else globalThis.RTCPeerConnection = originalPeer;
+    if (originalStream === undefined) delete globalThis.MediaStream;
+    else globalThis.MediaStream = originalStream;
+    await server.close();
+  }
+});

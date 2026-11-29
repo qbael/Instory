@@ -33,6 +33,8 @@ public class InstoryDbContext(DbContextOptions<InstoryDbContext> options) : Iden
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Message>().HasIndex(message => message.CallId).IsUnique();
+
         modelBuilder.Entity<ReportReason>().HasData(
             new ReportReason { Id = 1, Code = "SPAM", Name = "Spam", CreatedAt = DateTime.UnixEpoch },
             new ReportReason { Id = 2, Code = "HARASSMENT", Name = "Quấy rối", CreatedAt = DateTime.UnixEpoch },
