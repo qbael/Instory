@@ -1,8 +1,9 @@
 using System.Text.Json;
-using Instory.API.Calls;
+using Instory.API.Models;
+using Instory.API.Services.impl;
 using Microsoft.Extensions.Options;
 
-namespace Instory.Tests.Calls;
+namespace Instory.Tests.Services;
 
 public class CallIceServersTests
 {

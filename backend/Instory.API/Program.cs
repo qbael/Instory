@@ -6,7 +6,6 @@ using Serilog;
 using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
-using Instory.API.Calls;
 using Instory.API.Data;
 using Instory.API.Exceptions;
 using Instory.API.Helpers;

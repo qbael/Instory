@@ -1,15 +1,11 @@
+using Instory.API.DTOs.ChatDtos;
 using Instory.API.Models;
+using Instory.API.Models.Enums;
 using Microsoft.AspNetCore.SignalR;
 
-namespace Instory.API.Calls;
+namespace Instory.API.Services.impl;
 
-public record CallParticipant(int UserId, bool Muted, Guid ParticipationId, bool Reconnecting, bool CameraOn);
 public record CallSignalRoute(int ChatId, string ConnectionId, long Revision);
-public enum CallMedia { Audio, Video }
-
-public record CallSnapshot(Guid CallId, int ChatId, string Kind, string Media, int CallerId,
-    string Status, string? EndReason, long Revision, DateTimeOffset? RingExpiresAt,
-    IReadOnlyList<CallParticipant> Participants);
 public record CallChange(CallSnapshot Snapshot, IReadOnlyList<int> Audience, int? SummarySenderId = null,
     int? DurationSeconds = null);
 

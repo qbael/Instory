@@ -1,10 +1,11 @@
 using System.Collections.Concurrent;
 using Instory.API.Data;
+using Instory.API.DTOs.ChatDtos;
 using Instory.API.Hubs;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
-namespace Instory.API.Calls;
+namespace Instory.API.Services.impl;
 
 public sealed class CallHistory(IServiceScopeFactory scopes, IHubContext<ChatHub> chatHub, TimeProvider clock,
     ILogger<CallHistory> logger)
