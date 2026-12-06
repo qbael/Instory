@@ -37,6 +37,11 @@ Parameters:
   EcrRepository:
     Type: String
     Default: instory/backend
+Rules:
+  SingaporeOnly:
+    Assertions:
+      - Assert: !Equals [!Ref AWS::Region, ap-southeast-1]
+        AssertDescription: Deploy the Instory stack in ap-southeast-1 (Singapore).
 Conditions:
   HasLocalDatabaseAccess: !Not [!Equals [!Ref LocalDatabaseCidr, '']]
   HasOriginDomainName: !Not [!Equals [!Ref OriginDomainName, '']]
@@ -250,6 +255,12 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
+              - Effect: Deny
+                Action: '*'
+                Resource: '*'
+                Condition:
+                  StringNotEquals:
+                    aws:RequestedRegion: ap-southeast-1
               - Effect: Allow
                 Action: ecr:GetAuthorizationToken
                 Resource: '*'

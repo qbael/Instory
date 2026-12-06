@@ -76,8 +76,7 @@ jobs:
       contents: read
       id-token: write
     env:
-      AWS_REGION: ${{ vars.AWS_REGION }}
-      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+      AWS_REGION: ap-southeast-1
       ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
       INSTANCE_ID: ${{ vars.INSTANCE_ID }}
       ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
@@ -89,10 +88,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check deployment configuration
+        env:
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
         run: |
-          test -n "$AWS_REGION" && test -n "$ECR_REGISTRY" && test -n "$ECR_REPOSITORY"
-          test -n "$INSTANCE_ID" && test -n "$ARTIFACT_BUCKET" && test -n "$SITE_URL"
-          test -n "${{ vars.AWS_DEPLOY_ROLE_ARN }}"
+          : "${ECR_REPOSITORY:?}" "${INSTANCE_ID:?}" "${ARTIFACT_BUCKET:?}" "${SITE_URL:?}" "${AWS_DEPLOY_ROLE_ARN:?}"
       - name: Configure AWS role
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -100,7 +99,10 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: instory-${{ github.run_id }}
       - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
       - name: Build and push immutable image
+        env:
+          ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: bash deploy/push-image.sh
       - uses: actions/download-artifact@v4
         with:
@@ -112,4 +114,6 @@ jobs:
           tar -czf release.tar.gz -C release frontend deploy
           aws s3 cp release.tar.gz "s3://$ARTIFACT_BUCKET/$ARTIFACT_KEY" --no-progress
       - name: Deploy and verify through Systems Manager
+        env:
+          ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: python3 deploy/run-command.py

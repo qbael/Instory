@@ -61,8 +61,12 @@ Một EC2 chạy một API instance; mỗi restart có gián đoạn ngắn.
 Deploy không tự hoàn nguyên database migration. Migration tiếp theo cần tương thích
 với release trước hoặc có kế hoạch phục hồi RDS; bản khởi tạo này tạo schema mới.
 
-GitHub Actions **variables** (không chứa mật khẩu): `AWS_REGION`, `ECR_REGISTRY`,
-`ECR_REPOSITORY`, `INSTANCE_ID`, `ARTIFACT_BUCKET`, `AWS_DEPLOY_ROLE_ARN`,
+CloudFormation và GitHub Actions triển khai ở `ap-southeast-1`. Role deploy
+từ chối request AWS gửi tới region khác. Workflow lấy địa chỉ registry khi
+đăng nhập ECR ở Singapore.
+
+GitHub Actions **variables** (không chứa mật khẩu): `ECR_REPOSITORY`,
+`INSTANCE_ID`, `ARTIFACT_BUCKET`, `AWS_DEPLOY_ROLE_ARN`,
 `SITE_URL`, `VITE_GOOGLE_CLIENT_ID`. Không cần AWS access key hoặc SSH key trong GitHub.
 
 ## Tên miền riêng
