@@ -9,9 +9,9 @@ CloudFormation stack: `instory`. Mẫu hạ tầng: `deploy/aws.yml`.
 |---|---|---|
 | Website HTTPS | https://d3bxzivb46uej3.cloudfront.net | Tạo CloudFront distribution |
 | Media HTTPS | https://dyyv9jtx43bib.cloudfront.net | Tạo CloudFront distribution + OAC |
-| EC2 có sẵn | `i-0b3a2deb9e5aab2b9`, Ubuntu, Docker + Nginx + SSM | Tái sử dụng; khởi động, Docker/Nginx/SSM, tăng EBS lên 20GB |
-| Elastic IP | `46.137.243.190` | Tạo và gắn vào EC2 |
-| RDS | `instory`, PostgreSQL 17.11, db.t4g.micro, private, backup 7 ngày | Tạo mới; database mới |
+| EC2 có sẵn | `i-0b3a2deb9e5aab2b9`, `t3a.micro`, Ubuntu, 20 GB gp3, Docker + Nginx + SSM | Tái sử dụng EC2 và ổ đĩa |
+| Origin CloudFront | Public DNS của EC2 | Tham số `OriginDomainName` |
+| RDS | `instory`, PostgreSQL 17.11, `db.t4g.micro`, backup 7 ngày | Tái sử dụng database |
 | ECR có sẵn | `092201262875.dkr.ecr.ap-southeast-1.amazonaws.com/instory/backend` | Tái sử dụng backend repository; image theo commit SHA |
 | Media bucket có sẵn | `instory-092201262875-ap-southeast-1-an`, private, CloudFront OAC | Tái sử dụng; chặn public, chỉ CloudFront OAC đọc |
 | Artifact bucket | `instory-artifacts-zblrc3x7bwly`, private, releases hết hạn sau 30 ngày | Tạo mới |
@@ -22,8 +22,12 @@ CloudFormation stack: `instory`. Mẫu hạ tầng: `deploy/aws.yml`.
 CloudFront chuyển website/API/SignalR cùng origin đến Nginx. Nginx phục vụ SPA,
 proxy `/api/`, `/hubs/` (WebSocket), `/health` đến API tại `127.0.0.1:8080`.
 CloudFront media truy cập S3 bằng OAC. S3 chặn truy cập public trực tiếp.
-Security group chỉ cho CloudFront vào cổng 80; RDS chỉ cho EC2 vào 5432.
+Security group chỉ cho CloudFront vào cổng 80. RDS cho phép EC2 vào cổng 5432 và
+CIDR được chỉ định trong `LocalDatabaseCidr` nếu đã cấu hình truy cập từ máy cá nhân.
 Quản trị máy bằng SSM, không mở SSH hoặc cổng API ra Internet.
+
+IPv4 tự động của EC2 có thể đổi sau khi stop/start. Khi đó cập nhật
+`OriginDomainName` bằng public DNS mới của EC2 trong CloudFormation.
 
 `instory.codes` không phân giải DNS khi thiết lập. URL CloudFront hoạt động độc lập
 với domain này; gắn domain riêng cần DNS + ACM và cập nhật Google OAuth origins.
