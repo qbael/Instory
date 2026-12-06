@@ -53,11 +53,12 @@ if name == "aws":
     elif args[0] == "secretsmanager":
         print((root / "secret.json").read_text())
     elif args[0] == "ecr":
-        if args[1] == "describe-images":
+        if args[1] == "batch-get-image":
             status = os.environ["CHECK_ECR_STATUS"]
-            if status != "exists":
-                print("An error occurred (" + ("ImageNotFoundException" if status == "missing" else "AccessDeniedException") + ")", file=sys.stderr)
+            if status == "denied":
+                print("AccessDeniedException", file=sys.stderr)
                 sys.exit(254)
+            print({"exists": "None", "missing": "ImageNotFound", "unavailable": "ImageInaccessible"}[status])
         else:
             print("dummy-ecr-password")
 elif name == "docker":
@@ -110,11 +111,11 @@ elif name == "curl":
     assert (root / "running-image").read_text().endswith(":" + "a" * 40)
     assert "${NOT_AN_ENVIRONMENT_VARIABLE}" not in success.stdout + success.stderr + failure.stdout + failure.stderr
 
-    for status in ("exists", "missing", "denied"):
+    for status in ("exists", "missing", "denied", "unavailable"):
         command_log = root / "image-commands"
         command_log.unlink(missing_ok=True)
         pushed = subprocess.run(["bash", HERE / "push-image.sh"], env=env | {"CHECK_ECR_STATUS": status}, capture_output=True, text=True)
-        assert (pushed.returncode == 0) == (status != "denied")
+        assert (pushed.returncode == 0) == (status in ("exists", "missing"))
         assert command_log.exists() == (status == "missing")
         if status == "missing":
             assert command_log.read_text() == "build\npush\n"

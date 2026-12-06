@@ -207,6 +207,40 @@ npm run dev
 
 Frontend sẽ chạy tại: `http://localhost:5173`
 
+### Kiểm thử cuộc gọi khi checkout nhánh tính năng
+
+Trong môi trường local, dùng .NET SDK 10, Node.js 22.12 trở lên và Docker Compose.
+Chạy PostgreSQL riêng để API dùng cổng `5174` theo cấu hình Vite.
+
+```bash
+docker compose up -d postgres
+export ConnectionStrings__Instory='Host=localhost;Port=5432;Database=Instory;Username=instory;Password=instory_pass'
+export JwtSettings__SecretKey="$(openssl rand -hex 32)"
+dotnet run --project backend/Instory.API --launch-profile http
+```
+
+API tự áp dụng migration khi khởi động. Trong terminal khác, chạy
+`npm ci --prefix frontend` rồi `npm run dev --prefix frontend`.
+Mở [trang chat local](http://localhost:5173/chat) trong hai hồ sơ trình duyệt riêng.
+Tạo hai tài khoản đã xác thực email và mở một hội thoại trực tiếp giữa hai tài khoản.
+Tài khoản demo của máy khác chỉ nằm trong database local của máy đó.
+
+Nếu cần tạo tài khoản mới khi chưa có SMTP, mở Mailpit và cấu hình API trước khi chạy.
+
+```bash
+docker run --rm -d --name instory-mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit
+export Email__Host=127.0.0.1 Email__Port=1025 Email__FromEmail=instory@example.invalid
+```
+
+Đăng ký bằng hai địa chỉ thử nghiệm `@example.invalid` rồi lấy OTP tại
+[hộp thư Mailpit](http://localhost:8025).
+
+Gọi thoại hoặc video, kiểm tra media hai chiều, rồi kết thúc. Hai phía phải thấy
+cùng thời lượng trong lịch sử sau khi tải lại trang. Với một webcam, có thể cho
+một bên chọn **Nhận bằng âm thanh**. Khi test từ hai máy, dùng cùng một bản
+staging qua HTTPS và xem hướng dẫn bật video và kiểm tra TURN trong
+[DEPLOY.md](DEPLOY.md).
+
 ---
 
 ## Tóm Tắt Các Địa Chỉ
@@ -241,7 +275,7 @@ docker compose down -v
 ## Thứ Tự Khởi Động
 
 ```
-1. Cấu hình connection string RDS (chỉ lần đầu)
-2. dotnet run --project backend/Instory.API → API sẵn sàng
-3. npm run dev (frontend/)                 → Giao diện sẵn sàng
+1. Database → Cấu hình connection string RDS hoặc chạy docker compose up -d postgres cho local
+2. API      → dotnet run --project backend/Instory.API
+3. Frontend → npm run dev --prefix frontend
 ```

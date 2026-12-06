@@ -1,6 +1,14 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Instory production services around the existing EC2 instance and media bucket.
 Parameters:
+  LocalDatabaseCidr:
+    Type: String
+    Default: ''
+    Description: Optional IPv4 CIDR for direct local PostgreSQL access; empty keeps RDS private.
+  OriginDomainName:
+    Type: String
+    Default: ''
+    Description: Optional public DNS name of the EC2 origin.
   InstanceId:
     Type: AWS::EC2::Instance::Id
   VpcId:
@@ -25,6 +33,9 @@ Parameters:
   EcrRepository:
     Type: String
     Default: instory/backend
+Conditions:
+  HasLocalDatabaseAccess: !Not [!Equals [!Ref LocalDatabaseCidr, '']]
+  HasOriginDomainName: !Not [!Equals [!Ref OriginDomainName, '']]
 Resources:
   WebSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -42,6 +53,10 @@ Resources:
       GroupDescription: PostgreSQL from the Instory EC2 instance only.
       VpcId: !Ref VpcId
       SecurityGroupIngress:
+        - !If
+          - HasLocalDatabaseAccess
+          - {IpProtocol: tcp, FromPort: 5432, ToPort: 5432, CidrIp: !Ref LocalDatabaseCidr}
+          - !Ref AWS::NoValue
         - IpProtocol: tcp
           FromPort: 5432
           ToPort: 5432
@@ -69,7 +84,7 @@ Resources:
       MasterUserPassword: !Ref DatabasePassword
       DBSubnetGroupName: !Ref DatabaseSubnets
       VPCSecurityGroups: [!GetAtt DatabaseSecurityGroup.GroupId]
-      PubliclyAccessible: false
+      PubliclyAccessible: !If [HasLocalDatabaseAccess, true, false]
       BackupRetentionPeriod: 7
       DeletionProtection: true
       AutoMinorVersionUpgrade: true
@@ -113,9 +128,12 @@ Resources:
         PriceClass: PriceClass_200
         Origins:
           - Id: ec2
-            DomainName: !Sub
-              - 'ec2-${IpHyphen}.${AWS::Region}.compute.amazonaws.com'
-              - IpHyphen: !Join ['-', !Split ['.', !Ref OriginAddress]]
+            DomainName: !If
+              - HasOriginDomainName
+              - !Ref OriginDomainName
+              - !Sub
+                - 'ec2-${IpHyphen}.${AWS::Region}.compute.amazonaws.com'
+                - IpHyphen: !Join ['-', !Split ['.', !Ref OriginAddress]]
             CustomOriginConfig:
               HTTPPort: 80
               OriginProtocolPolicy: http-only
@@ -227,7 +245,7 @@ Resources:
                 Action: ecr:GetAuthorizationToken
                 Resource: '*'
               - Effect: Allow
-                Action: [ecr:DescribeImages, ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart, ecr:CompleteLayerUpload, ecr:PutImage]
+                Action: [ecr:DescribeImages, ecr:BatchGetImage, ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart, ecr:CompleteLayerUpload, ecr:PutImage]
                 Resource: !Sub 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${EcrRepository}'
               - Effect: Allow
                 Action: s3:PutObject

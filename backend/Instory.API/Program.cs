@@ -66,7 +66,21 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(
             new JsonStringEnumConverter());
     });
-builder.Services.AddSignalR();
+builder.Services.AddSignalR().AddHubOptions<CallHub>(options =>
+{
+    options.KeepAliveInterval = TimeSpan.FromSeconds(3);
+    options.ClientTimeoutInterval = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<CallSessionStore>();
+builder.Configuration["AudioCalls:VideoEnabled"] ??= builder.Environment.IsDevelopment() ? "true" : "false";
+builder.Services.AddOptions<AudioCallOptions>().BindConfiguration("AudioCalls")
+    .Validate(options => options.IsValid(), "Configure valid STUN/TURN URLs and a shared secret when TURN is enabled.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<CallIceServers>();
+builder.Services.AddSingleton<CallHistory>();
+builder.Services.AddSingleton<CallEvents>();
+builder.Services.AddHostedService<ExpireCallsWorker>();
 
 builder.Services.AddDbContext<InstoryDbContext>(options =>
     options.UseNpgsql(
@@ -213,6 +227,7 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notifications");
 app.MapHub<ChatHub>("/hubs/chat");
+app.MapHub<CallHub>("/hubs/calls");
 app.MapGet("/health", async (InstoryDbContext db) =>
     await db.Database.CanConnectAsync() ? Results.Ok(new { status = "healthy" }) : Results.StatusCode(503));
 await app.MigrateDbAsync();

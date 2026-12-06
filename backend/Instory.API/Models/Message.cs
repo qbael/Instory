@@ -21,6 +21,15 @@ public class Message : BaseEntity
     [Column("content")]
     public string? Content { get; set; }
 
+    [Column("is_call_summary")]
+    public bool IsCallSummary { get; set; }
+
+    [Column("call_id")]
+    public Guid? CallId { get; set; }
+
+    [Column("call_duration_seconds")]
+    public int? CallDurationSeconds { get; set; }
+
     [MaxLength(512)]
     [Column("media_url")]
     public string? MediaUrl { get; set; }
