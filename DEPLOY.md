@@ -48,6 +48,10 @@ Push/merge vào `main`, hoặc chạy workflow thủ công trên `main`, sẽ:
 5. Chờ database/API health, đổi symlink frontend, kiểm tra URL public và commit marker.
 6. Khôi phục backend/frontend/Nginx của release trước nếu deploy lỗi.
 
+Role `instory-github-deploy` cần `ecr:BatchGetImage` trên `instory/backend` để
+Docker xác minh manifest khi push. Với stack đã tạo, cập nhật `deploy/aws.yml`
+trên CloudFormation trước khi chạy lại pipeline.
+
 Một EC2 chạy một API instance; mỗi restart có gián đoạn ngắn.
 Deploy không tự hoàn nguyên database migration. Migration tiếp theo cần tương thích
 với release trước hoặc có kế hoạch phục hồi RDS; bản khởi tạo này tạo schema mới.
@@ -55,6 +59,20 @@ với release trước hoặc có kế hoạch phục hồi RDS; bản khởi t�
 GitHub Actions **variables** (không chứa mật khẩu): `AWS_REGION`, `ECR_REGISTRY`,
 `ECR_REPOSITORY`, `INSTANCE_ID`, `ARTIFACT_BUCKET`, `AWS_DEPLOY_ROLE_ARN`,
 `SITE_URL`, `VITE_GOOGLE_CLIENT_ID`. Không cần AWS access key hoặc SSH key trong GitHub.
+
+## Tên miền riêng
+
+GitHub Student Developer Pack miễn phí năm đầu cho `.me` qua Namecheap, `.tech`
+tiêu chuẩn qua get.tech và một số đuôi như `.dev` qua Name.com. Kiểm tra điều kiện
+và giá gia hạn tại [GitHub Education](https://education.github.com/pack?tag=Domains)
+và nhà đăng ký. Nếu còn quyền quản lý `instory.codes`, có thể dùng lại domain này.
+
+Để dùng DNS có sẵn của nhà đăng ký, chọn một subdomain như `www.instory.codes`.
+Yêu cầu chứng chỉ ACM tại `us-east-1`, xác thực bằng DNS và gắn chứng chỉ cùng
+subdomain vào website CloudFront. Tạo CNAME từ `www` đến hostname CloudFront của
+website. Route 53 không cần thiết cho cấu hình này. Sau khi HTTPS hoạt động, cập
+nhật `SITE_URL`, `Cors__AllowedOrigins` và Authorized JavaScript origins trong
+Google OAuth. Xem [hướng dẫn CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-procedures.html).
 
 ## Secrets và Google
 
