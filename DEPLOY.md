@@ -69,6 +69,9 @@ GitHub Actions **variables** (không chứa mật khẩu): `ECR_REPOSITORY`,
 `INSTANCE_ID`, `ARTIFACT_BUCKET`, `AWS_DEPLOY_ROLE_ARN`,
 `SITE_URL`, `VITE_GOOGLE_CLIENT_ID`. Không cần AWS access key hoặc SSH key trong GitHub.
 
+Đặt repository variable `DEPLOY_ENABLED=false` để tạm dừng bước deploy trong khi
+CI vẫn chạy. Đặt `DEPLOY_ENABLED=true` khi hạ tầng sẵn sàng nhận bản phát hành.
+
 ## Tên miền riêng
 
 GitHub Student Developer Pack miễn phí năm đầu cho `.me` qua Namecheap, `.tech`

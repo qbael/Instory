@@ -67,7 +67,7 @@ jobs:
     name: Deploy to AWS
     runs-on: ubuntu-latest
     needs: [backend, frontend, deployment-checks]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED != 'false'
     timeout-minutes: 25
     concurrency:
       group: instory-production
