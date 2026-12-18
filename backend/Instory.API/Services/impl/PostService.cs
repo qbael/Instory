@@ -1,4 +1,5 @@
 using Instory.API.DTOs;
+using Instory.API.Exceptions;
 using Instory.API.Helpers;
 using Instory.API.Models;
 using Instory.API.Repositories;
@@ -6,6 +7,8 @@ using Instory.API.Services;
 
 public class PostService : IPostService
 {
+    private static readonly string[] AllowedImageTypes = ["image/jpeg", "image/png", "image/jpg", "image/gif", "image/webp"];
+
     private readonly IPostRepository _postRepository;
     private readonly IPostImageRepository _postImageRepository;
 
@@ -71,6 +74,13 @@ public class PostService : IPostService
 
     public async Task<PostResponseDTO> CreatePostAsync(int userId, CreatePostRequestDTO request)
     {
+        // 0. Kiểm tra dữ liệu ở server, không tin client: phải có nội dung hoặc ít nhất 1 ảnh, ảnh đúng định dạng
+        var validImages = request.Images?.Where(f => f.Length > 0).ToList() ?? [];
+        if (string.IsNullOrWhiteSpace(request.Content) && validImages.Count == 0)
+            throw new BadRequestException("Bài viết phải có nội dung hoặc ít nhất một ảnh.");
+        if (validImages.Any(f => !AllowedImageTypes.Contains(f.ContentType)))
+            throw new BadRequestException("File không hợp lệ (chỉ chấp nhận jpg, png, webp, gif).");
+
         // 1. Khởi tạo Transaction để đảm bảo tính toàn vẹn dữ liệu
         await _unitOfWork.BeginTransactionAsync();
 
@@ -90,18 +100,8 @@ public class PostService : IPostService
             await _hashtagService.ProcessHashtagsAsync(post.Id, request.Content ?? string.Empty);
 
             // 3. Xử lý ảnh song song (Concurrent Upload)
-            if (request.Images?.Any() == true)
+            if (validImages.Count > 0)
             {
-                var allowedTypes = new[] { "image/jpeg", "image/png", "image/jpg", "image/gif", "image/webp" };
-                var validImages = request.Images.Where(f => f.Length > 0).ToList();
-
-                // Validate định dạng trước khi mất công gọi AWS S3
-                if (validImages.Any(f => !allowedTypes.Contains(f.ContentType)))
-                {
-                    // Nên dùng Exception tùy chỉnh (ví dụ: BadRequestException) để Middleware bắt mã 400
-                    throw new ArgumentException("File không hợp lệ (chỉ chấp nhận định dạng jpg/png).");
-                }
-
                 // Tạo danh sách các tác vụ (Tasks) upload lên S3
                 var uploadTasks = validImages.Select(async (file, index) =>
                 {
@@ -303,13 +303,11 @@ public class PostService : IPostService
             // Add new img
             if (request.NewImages?.Any() == true)
             {
-                // Update thêm định dạng webp, gif cho khớp với frontend bạn làm
-                var allowedTypes = new[] { "image/jpeg", "image/png", "image/jpg", "image/webp", "image/gif" };
                 var validImages = request.NewImages.Where(f => f.Length > 0).ToList();
 
-                if (validImages.Any(f => !allowedTypes.Contains(f.ContentType)))
+                if (validImages.Any(f => !AllowedImageTypes.Contains(f.ContentType)))
                 {
-                    throw new ArgumentException("File không hợp lệ (chỉ chấp nhận jpg, png, webp, gif).");
+                    throw new BadRequestException("File không hợp lệ (chỉ chấp nhận jpg, png, webp, gif).");
                 }
 
                 // Tìm SortOrder lớn nhất hiện tại

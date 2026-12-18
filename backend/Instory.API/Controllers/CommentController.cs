@@ -47,7 +47,26 @@ public class CommentsController : ControllerBase
             Content = dto.Content
         };
 
+        if (string.IsNullOrWhiteSpace(dto.Content))
+        {
+            return BadRequest(new ServiceResponse<string>
+            {
+                Success = false,
+                Message = "Nội dung bình luận không được để trống."
+            });
+        }
+
         var result = await _commentService.AddCommentAsync(userId, postId, request);
+
+        // Service trả null khi bài không tồn tại, đã xóa hoặc tắt bình luận
+        if (result == null)
+        {
+            return BadRequest(new ServiceResponse<string>
+            {
+                Success = false,
+                Message = "Bài viết không tồn tại hoặc không cho phép bình luận."
+            });
+        }
 
         return Ok(new ServiceResponse<CommentResponseDTO>
         {

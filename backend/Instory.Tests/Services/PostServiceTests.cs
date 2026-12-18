@@ -174,6 +174,29 @@ public class PostServiceTests
         sendOrder.Should().Equal("commit", "broadcast");
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public async Task CreatePostAsync_ThrowsBadRequest_WhenNoContentAndNoImages(string? content)
+    {
+        var act = async () => await _sut.CreatePostAsync(7, new CreatePostRequestDTO { Content = content });
+
+        await act.Should().ThrowAsync<Instory.API.Exceptions.BadRequestException>();
+        _unitOfWorkMock.Verify(u => u.BeginTransactionAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreatePostAsync_ThrowsBadRequest_WhenImageTypeIsNotAllowed()
+    {
+        using var stream = new MemoryStream([1]);
+        var file = new FormFile(stream, 0, 1, "image", "doc.pdf") { Headers = new HeaderDictionary(), ContentType = "application/pdf" };
+
+        var act = async () => await _sut.CreatePostAsync(7, new CreatePostRequestDTO { Content = "hi", Images = [file] });
+
+        await act.Should().ThrowAsync<Instory.API.Exceptions.BadRequestException>();
+        _mediaServiceMock.Verify(m => m.UploadFileAsync(It.IsAny<IFormFile>(), It.IsAny<string>()), Times.Never);
+    }
+
     [Fact]
     public async Task UpdatePostAsync_RollsBack_AndThrows_WhenUserIsNotOwner()
     {
