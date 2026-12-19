@@ -27,7 +27,6 @@ export default function EditPost() {
   const [removedImageIds, setRemovedImageIds] = useState<number[]>([]);   
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Fetch post data on mount
   useEffect(() => {
     const fetchPost = async () => {
       if (!postId) return;
@@ -35,7 +34,6 @@ export default function EditPost() {
         setLoading(true);
         const response = await postService.getById(Number(postId));        
         setPost(response.data);
-        // console.log(response.data);
         setCaption(response.data.content || "");
         setExistingImages(response.data.images || []);
         setImagePreviews(response.data.images.map((img) => img.imageUrl) || []);
@@ -66,15 +64,11 @@ export default function EditPost() {
 
     if (accepted.length === 0) return;
 
-    // append files and generate previews
-    // Cập nhật state MỘT LẦN duy nhất
     setImageFiles((prev) => [...prev, ...accepted]);
 
-    // use URL.createObjectURL instead of FileReader to make sure speed and correct order of previews
     const newPreviews = accepted.map(file => URL.createObjectURL(file));
     setImagePreviews((prev) => [...prev, ...newPreviews]);
 
-    // focus to first new image
     setCurrentIndex(existingImages.length);
   }, [existingImages.length]);
 
@@ -126,7 +120,6 @@ export default function EditPost() {
   }, [post?.images]);
 
   useEffect(() => {
-    // clamp currentIndex when previews change
     setCurrentIndex((ci) => {
       if (imagePreviews.length === 0) return 0;
       return Math.min(ci, imagePreviews.length - 1);
@@ -162,10 +155,8 @@ export default function EditPost() {
 
       formData.append("AllowComment", "true");
 
-      // append new images
       imageFiles.forEach((f) => formData.append("NewImages", f));
 
-      // append removed image IDs
       if (removedImageIds.length > 0) {
         removedImageIds.forEach((id) => {          
           formData.append("RemovedImageIds", id.toString()); 
@@ -203,7 +194,6 @@ export default function EditPost() {
   return (
     <div className="min-h-screen bg-bg py-4 px-4 sm:py-6 sm:px-6 md:py-8 md:px-8">
       <div className="mx-auto w-full max-w-2xl">
-        {/* Header */}
         <div className="mb-6 flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
@@ -217,9 +207,7 @@ export default function EditPost() {
           </h1>
         </div>
 
-        {/* Card wrapper */}
         <div className="rounded-lg border border-border bg-surface p-4 sm:p-6">
-          {/* User info */}
           <div className="mb-6 flex items-center gap-3">
             <Avatar
               src={post.user.avatarUrl}
@@ -236,7 +224,6 @@ export default function EditPost() {
             </div>
           </div>
 
-          {/* Caption */}
           <div className="mb-6">
             <textarea
               value={caption}
@@ -258,7 +245,6 @@ export default function EditPost() {
             </p>
           </div>
 
-          {/* Image upload / preview */}
           {totalImages > 0 ? (
             <div className="relative mb-6">
               <div className="relative flex items-center justify-center overflow-hidden rounded-lg">
@@ -365,7 +351,6 @@ export default function EditPost() {
             multiple
           />
 
-          {/* Action buttons */}
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <Button
               onClick={() => fileRef.current?.click()}
@@ -387,7 +372,6 @@ export default function EditPost() {
             ) : null}
           </div>
 
-          {/* Submit buttons */}
           <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
             <Button
               onClick={() => navigate(-1)}

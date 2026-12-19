@@ -8,5 +8,4 @@ public interface IHashtagTrendRepository : IRepository<HashtagTrend>
 
     IQueryable<HashtagTrend> GetRecentTrends(DateTime fromDate);
 
-    // Task DecreaseTrendAsync(int hashtagId, DateTime date);
 }

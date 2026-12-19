@@ -90,7 +90,6 @@ export default function ProfilePage() {
   const [unfriendDialogOpen, setUnfriendDialogOpen] = useState(false);
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
 
-  // Chọn đúng danh sách bài theo tab đang active
   const posts = tab === 'posts' ? ownPosts : tab === 'liked' ? likedPosts : sharedPosts;
   const postsLoading = tab === 'posts' ? ownPostsLoading : tab === 'liked' ? likedLoading : sharedLoading;
   const hasMore = tab === 'posts' ? ownHasMore : tab === 'liked' ? likedHasMore : sharedHasMore;
@@ -182,11 +181,8 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-[935px]">
-      {/* ── Profile header ───────────────────────────────────────────── */}
       <header className="px-4 pt-6 pb-2">
-        {/* Row: Avatar + Info */}
         <div className="flex gap-6">
-          {/* Avatar */}
           <div className="group relative shrink-0">
             <div
               className={cn(
@@ -233,9 +229,7 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {/* Info (right of avatar) */}
           <div className="flex min-w-0 flex-1 flex-col justify-center">
-            {/* Username row */}
             <div className="flex items-center gap-2">
               <h1 className="truncate text-xl font-normal">
                 {profile.userName}
@@ -250,14 +244,12 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Name */}
             {profile.fullName && (
               <p className="mt-0.5 text-sm font-semibold">
                 {profile.fullName}
               </p>
             )}
 
-            {/* Stats inline */}
             <div className="mt-1 flex flex-wrap gap-x-5 text-sm">
               <span>
                 <strong>{profile.postsCount}</strong>{' '}
@@ -269,14 +261,12 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            {/* Bio */}
             {profile.bio && (
               <p className="mt-1 whitespace-pre-line text-sm">{profile.bio}</p>
             )}
           </div>
         </div>
 
-        {/* Action buttons (full-width, below header row) */}
         <div className="mt-4 flex gap-1.5">
           {isOwn ? (
             <>
@@ -380,10 +370,8 @@ export default function ProfilePage() {
         </div>
       </header>
 
-      {/* ── Story highlights ─────────────────────────────────────────── */}
       <ProfileHighlights highlights={highlights} isOwn={isOwn} />
 
-      {/* ── Tabs ─────────────────────────────────────────────────────── */}
       <div className="mt-2 flex border-t border-border">
         <TabButton
           active={tab === 'posts'}
@@ -409,7 +397,6 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* ── Grid content ─────────────────────────────────────────────── */}
       {currentPosts.length === 0 && !postsLoading && (
         <EmptyTab tab={tab} isOwn={isOwn} />
       )}
@@ -478,7 +465,6 @@ export default function ProfilePage() {
             post={post}
             isLiked={post.isLiked}
             onClose={() => setSelectedPostId(null)}
-            // onLikeToggle={(id) => { toggleLike(id); }}
             onLikeToggle={(id) => handleToggleLike(id)}
             onCommentAdded={handleIncreaseCommentCount}
             onDeleted={(id) => { handleDeletePostFromUI(id); setSelectedPostId(null); }}
@@ -499,8 +485,6 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-// ── Sub-components ───────────────────────────────────────────────────────────
 
 function TabButton({
   active,

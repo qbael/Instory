@@ -32,19 +32,16 @@ public class LikeFlowIntegrationTests
         var postRepo = new PostRepository(ctx);
         var service = new LikeService(likeRepo, postRepo, new Mock<INotificationService>().Object);
 
-        // Like
         var first = await service.ToggleLikeAsync(postId: 100, userId: 2);
         first.Should().BeTrue();
         (await ctx.Posts.AsNoTracking().FirstAsync(p => p.Id == 100)).LikeCount.Should().Be(1);
         (await ctx.Likes.CountAsync(l => l.PostId == 100 && !l.IsDeleted)).Should().Be(1);
 
-        // Unlike (soft delete)
         var second = await service.ToggleLikeAsync(postId: 100, userId: 2);
         second.Should().BeTrue();
         (await ctx.Posts.AsNoTracking().FirstAsync(p => p.Id == 100)).LikeCount.Should().Be(0);
         (await ctx.Likes.CountAsync(l => l.PostId == 100 && !l.IsDeleted)).Should().Be(0);
 
-        // Re-like (reactivate)
         var third = await service.ToggleLikeAsync(postId: 100, userId: 2);
         third.Should().BeTrue();
         (await ctx.Posts.AsNoTracking().FirstAsync(p => p.Id == 100)).LikeCount.Should().Be(1);

@@ -18,8 +18,6 @@ public class AdminController : ControllerBase
         _adminService = adminService;
     }
 
-    // ─── Users ────────────────────────────────────────────────────────────────
-
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers(
         [FromQuery] int pageNumber = 1,
@@ -44,8 +42,6 @@ public class AdminController : ControllerBase
         return Ok(new { message = "Cập nhật trạng thái người dùng thành công" });
     }
 
-    // ─── Reports ──────────────────────────────────────────────────────────────
-
     [HttpGet("reports")]
     public async Task<IActionResult> GetReports(
         [FromQuery] int pageNumber = 1,
@@ -61,8 +57,6 @@ public class AdminController : ControllerBase
         await _adminService.ResolveReportAsync(reportId, dto.Action);
         return Ok(new { message = "Đã xử lý báo cáo" });
     }
-
-    // ─── Report Reasons ────────────────────────────────────────────────────────
 
     [HttpGet("report-reasons")]
     public async Task<IActionResult> GetReportReasons()
@@ -84,8 +78,6 @@ public class AdminController : ControllerBase
         await _adminService.DeleteReportReasonAsync(reasonId);
         return Ok(new { message = "Đã xóa lý do báo cáo" });
     }
-
-    // ─── Posts ────────────────────────────────────────────────────────────────
 
     [HttpGet("posts")]
     public async Task<IActionResult> GetPosts(

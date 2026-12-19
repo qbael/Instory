@@ -68,7 +68,6 @@ export function StoryBar() {
     <>
       <div className="mb-4 overflow-hidden rounded-lg border border-border bg-bg-card">
         <div className="flex gap-2 overflow-x-auto px-4 py-3 scrollbar-none">
-          {/* Your story */}
           <StoryCircle
             src={currentUser?.avatarUrl}
             name={currentUser?.userName ?? 'Bạn'}
@@ -82,7 +81,6 @@ export function StoryBar() {
             onPlusClick={ownGroup ? openCreator : undefined}
           />
 
-          {/* Friends' stories */}
           {otherGroups.map((g) => {
             const globalIdx = groups.indexOf(g);
             return (

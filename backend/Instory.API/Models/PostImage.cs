@@ -15,6 +15,5 @@ public class PostImage
 
     public int SortOrder { get; set; }
 
-    // Navigation
     public Post Post { get; set; } = null!;
 }

@@ -13,7 +13,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex = 0, isOpen, o
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
-  // Ngưỡng tối thiểu để tính là một cú vuốt (pixel)
   const minSwipeDistance = 50;
 
   useEffect(() => {
@@ -26,11 +25,9 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex = 0, isOpen, o
     }
   }, [isOpen, initialIndex]);
 
-  // Xử lý điều hướng
   const handleNext = () => setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   const handlePrev = () => setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
 
-  // Logic xử lý Vuốt (Swipe)
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
@@ -55,10 +52,9 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex = 0, isOpen, o
   return (
     <div 
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black select-none touch-none"
-      style={{ height: '100dvh' }} // Sử dụng dvh để full màn hình mobile chuẩn xác
+      style={{ height: '100dvh' }}
       onClick={onClose}
     >
-      {/* Header: Chỉ số và Nút đóng (Thiết kế to hơn cho ngón tay) */}
       <div className="absolute top-0 w-full flex justify-between items-center p-4 z-20 bg-gradient-to-b from-black/60 to-transparent">
         <span className="text-white font-medium drop-shadow-md">
           {currentIndex + 1} / {images.length}
@@ -73,7 +69,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex = 0, isOpen, o
         </button>
       </div>
 
-      {/* Khu vực ảnh & Vuốt */}
       <div 
         className="relative w-full h-full flex items-center justify-center overflow-hidden"
         onTouchStart={onTouchStart}
@@ -89,7 +84,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex = 0, isOpen, o
         />
       </div>
 
-      {/* Nút điều hướng (Ẩn trên mobile nhỏ, chỉ hiện trên PC hoặc Tablet) */}
       <div className="hidden sm:block">
         <button 
           onClick={(e) => { e.stopPropagation(); handlePrev(); }}
@@ -105,7 +99,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex = 0, isOpen, o
         </button>
       </div>
       
-      {/* Tip nhỏ cho người dùng trên mobile */}
       <div className="absolute bottom-6 text-white/50 text-xs sm:hidden pointer-events-none">
         Vuốt sang trái hoặc phải để chuyển ảnh
       </div>

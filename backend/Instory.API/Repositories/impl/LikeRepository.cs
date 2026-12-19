@@ -21,8 +21,6 @@ public class LikeRepository : Repository<Like>, ILikeRepository
             .ToHashSetAsync();
     }
 
-    // Trả về IQueryable<Post> để PostService có thể paginate
-    // JOIN: Likes → Posts, chỉ lấy like chưa xóa và post chưa xóa
     public IQueryable<Post> GetLikedPostsByUserQueryable(int userId)
     {
         return _dbSet

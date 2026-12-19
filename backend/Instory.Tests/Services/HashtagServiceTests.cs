@@ -81,7 +81,6 @@ public class HashtagServiceTests
 
         await _sut.ProcessHashtagsAsync(99, "#ai is great, I love #AI and #ai too");
 
-        // Should only process once because Distinct on lowered tag
         _hashtagRepoMock.Verify(r => r.GetByTagAsync("ai"), Times.Once);
         _hashtagRepoMock.Verify(r => r.IncreasePostCountAsync(7), Times.Once);
     }

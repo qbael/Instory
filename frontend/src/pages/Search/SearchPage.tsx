@@ -37,7 +37,6 @@ export default function SearchPage() {
 
   return (
     <div>
-      {/* Tabs — always visible */}
       <div className="mb-4 flex gap-1 rounded-lg bg-bg-card p-1">
         {tabs.map(({ key, label }) => (
           <button
@@ -56,7 +55,6 @@ export default function SearchPage() {
         ))}
       </div>
 
-      {/* Search input */}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
         <input
@@ -86,7 +84,6 @@ export default function SearchPage() {
         )}
       </div>
 
-      {/* Loading */}
       {isLoading && (
         <div className="space-y-1">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -95,10 +92,8 @@ export default function SearchPage() {
         </div>
       )}
 
-      {/* Results */}
       {!isLoading && results && (
         <>
-          {/* People tab */}
           {tab === 'people' && (
             <div>
               {results.users.length > 0 ? (
@@ -113,7 +108,6 @@ export default function SearchPage() {
             </div>
           )}
 
-          {/* Posts tab */}
           {tab === 'posts' && (
             <div>
               {results.posts.length > 0 ? (
@@ -124,7 +118,6 @@ export default function SearchPage() {
             </div>
           )}
 
-          {/* Hashtags tab */}
           {tab === 'tags' && (
             <div>
               {results.hashtags.length > 0 ? (
@@ -139,12 +132,10 @@ export default function SearchPage() {
             </div>
           )}
 
-          {/* Global empty */}
           {isEmpty && <EmptyResults query={query} />}
         </>
       )}
 
-      {/* No query state */}
       {!query.trim() && !isLoading && (
         <div className="py-20 text-center">
           <Search className="mx-auto mb-3 h-12 w-12 text-border" />
@@ -156,43 +147,6 @@ export default function SearchPage() {
     </div>
   );
 }
-
-// const PostGrid = memo(function PostGrid({ posts }: { posts: Post[] }) {
-//   return (
-//     <div className="grid grid-cols-3 gap-1">
-//       {posts.map((post) => (
-//         <Link
-//           key={post.id}
-//           to={`/profile/${post.user.userName}`}
-//           className="group relative aspect-square overflow-hidden rounded bg-border"
-//         >
-//           {post.images?.[0]?.imageUrl ? (
-//             <img
-//               src={post.images[0].imageUrl}
-//               alt=""
-//               loading="lazy"
-//               className="h-full w-full object-cover"
-//             />
-//           ) : (
-//             <div className="flex h-full w-full items-center justify-center bg-bg p-2">
-//               <p className="line-clamp-3 text-center text-xs text-text-secondary">
-//                 {post.content}
-//               </p>
-//             </div>
-//           )}
-//           <div className="absolute inset-0 flex items-center justify-center gap-4 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-//             <span className="text-sm font-bold text-white">
-//               ❤️ {post.likesCount}
-//             </span>
-//             <span className="text-sm font-bold text-white">
-//               💬 {post.commentsCount}
-//             </span>
-//           </div>
-//         </Link>
-//       ))}
-//     </div>
-//   );
-// });
 
 function HashtagRow({ hashtag }: { hashtag: Hashtag }) {
   return (

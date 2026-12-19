@@ -27,7 +27,6 @@ export default function AppRouter() {
   return (
     <Suspense fallback={<FullPageSpinner />}>
       <Routes>
-        {/* Guest-only routes (redirect to / if already authenticated) */}
         <Route element={<GuestRoute />}>
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
@@ -53,7 +52,6 @@ export default function AppRouter() {
           </Route>
         </Route>
 
-        {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

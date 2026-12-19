@@ -1,5 +1,3 @@
-// ─── User ────────────────────────────────────────────────────────────────────
-
 export interface User {
   id: number;
   userName: string;
@@ -20,8 +18,6 @@ export interface UserProfile extends User {
   friendshipRequestId: number | null;
   isRequester: boolean | null;
 }
-
-// ─── Post ────────────────────────────────────────────────────────────────────
 
 export interface Post {
   id: number;
@@ -48,12 +44,8 @@ export interface CreatePostDto {
   image?: File;
 }
 
-// ─── Comment ─────────────────────────────────────────────────────────────────
-
 export interface Comment {
   id: number;
-  // postId: number;
-  // userId: number;
   content: string | null;
   createdAt: string;
   updatedAt: string | null;
@@ -65,16 +57,12 @@ export interface CreateCommentDto {
   content: string;
 }
 
-// ─── Like ────────────────────────────────────────────────────────────────────
-
 export interface Like {
   id: number;
   postId: number;
   userId: number;
   createdAt: string;
 }
-
-// ─── Story ───────────────────────────────────────────────────────────────────
 
 export interface Story {
   id: number;
@@ -95,8 +83,6 @@ export interface StoryGroup {
   hasUnviewed: boolean;
 }
 
-// ─── Story Highlight ────────────────────────────────────────────────────────
-
 export interface StoryHighlight {
   id: number;
   userId: number;
@@ -105,8 +91,6 @@ export interface StoryHighlight {
   stories: Story[];
   createdAt: string;
 }
-
-// ─── Friendship ──────────────────────────────────────────────────────────────
 
 export type FriendshipStatus = "pending" | "accepted" | "declined";
 
@@ -119,8 +103,6 @@ export interface Friendship {
   requester: User;
   addressee: User;
 }
-
-// ─── Notification ────────────────────────────────────────────────────────────
 
 export type NotificationType =
   | "FriendRequestReceived"
@@ -144,15 +126,11 @@ export interface Notification {
   createdAt: string;
 }
 
-// ─── Hashtag ─────────────────────────────────────────────────────────────────
-
 export interface Hashtag {
   id: number;
   tag: string;
   totalPost: number;
 }
-
-// ─── Report Reason ──────────────────────────────────────────────────────────
 
 export interface ReportReason {
   id: number;
@@ -164,8 +142,6 @@ export interface ReportReason {
   createdAt: string;
   updatedAt: string | null;
 }
-
-// ─── Post Report ─────────────────────────────────────────────────────────────
 
 export type ReportStatus = "pending" | "reviewed" | "resolved";
 
@@ -204,8 +180,6 @@ export interface AdminReport {
   };
 }
 
-// ─── Share Post ──────────────────────────────────────────────────────────────
-
 export interface SharePost {
   id: number;
   userId: number;
@@ -215,8 +189,6 @@ export interface SharePost {
   user: User;
   post: Post;
 }
-
-// ─── Auth DTOs ───────────────────────────────────────────────────────────────
 
 export interface LoginDto {
   usernameOrEmail: string;
@@ -254,8 +226,6 @@ export interface AuthResponse {
   roles: string[];
 }
 
-// ─── API Response Wrappers ───────────────────────────────────────────────────
-
 export interface PaginatedResponse<T> {
   data: T[];
   page: number;
@@ -279,7 +249,6 @@ export interface ApiResponse<T> {
   statusCode: number;
   success: boolean;
 }
-// ─── Search ──────────────────────────────────────────────────────────────────
 
 export type SearchType = "people" | "posts" | "tags";
 

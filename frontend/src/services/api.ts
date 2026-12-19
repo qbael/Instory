@@ -8,8 +8,6 @@ const api = axios.create({
     withCredentials: true,
 });
 
-// ─── Response interceptor: handle 401 → refresh or redirect ─────────────────
-
 const AUTH_PATHS = [
     '/auth/login',
     '/auth/signin-google',

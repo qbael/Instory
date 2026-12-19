@@ -389,7 +389,6 @@ export class AudioCall {
         if (call.media === 'video') {
           const video = connection.getTransceivers().find(item => item.receiver.track.kind === 'video');
           if (!video) throw new Error('Missing video transceiver');
-          // Reserve a sender even for a recipient joining with audio only.
           video.direction = 'sendrecv';
           peer.videoSender = video.sender;
           await video.sender.replaceTrack(call.localVideo?.getVideoTracks()[0] ?? null);
@@ -488,7 +487,6 @@ export class AudioCall {
 
       await this.configurePeer(call, peer);
       if (!this.hasPeer(call, peer)) return;
-      // Only the initial offerer sends restart offers, avoiding simultaneous negotiation.
       const offer = await peer.connection.createOffer({ iceRestart: true });
       await peer.connection.setLocalDescription(offer);
       await this.sendDescription(call, peer, 'offer');

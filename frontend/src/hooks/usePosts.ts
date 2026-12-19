@@ -3,7 +3,6 @@ import type { Post } from "@/types";
 import { postService } from "@/services/postService";
 import { hashtagService } from "@/services/hashtagService";
 
-// Thêm "none" và { hashtag: string } vào FeedType
 type FeedType = "home" | "none" | { userId: number } | { hashtag: string } | { sharedByUserId: number } | { likedByUserId: number };
 
 export function usePosts(feedType: FeedType = "home") {
@@ -12,8 +11,7 @@ export function usePosts(feedType: FeedType = "home") {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
   const fetchingRef = useRef(false);
-  const postsRef = useRef<Post[]>([]); // Dùng ref để luôn có dữ liệu mới nhất trong callback
-  // Stringify feedType để dùng làm dependency ổn định cho useEffect/useCallback
+  const postsRef = useRef<Post[]>([]);
   const feedTypeKey = JSON.stringify(feedType);
 
   const fetchPage = useCallback(
@@ -61,7 +59,6 @@ export function usePosts(feedType: FeedType = "home") {
         setIsLoading(false);
       }
     },
-    // Dùng feedTypeKey làm dependency để hook cập nhật khi chuyển hashtag
     [feedTypeKey],
   );
 
@@ -75,7 +72,6 @@ export function usePosts(feedType: FeedType = "home") {
     }
   }, [fetchPage, feedTypeKey]);
 
-  // Tự động tải lại trang 1 khi thay đổi FeedType (chuyển tab, đổi hashtag...)
   useEffect(() => {
     if (feedType === "none") {
       setPosts([]);
@@ -94,13 +90,11 @@ export function usePosts(feedType: FeedType = "home") {
   }, [hasMore, page, fetchPage]);
 
 const toggleLike = useCallback(async (postId: number) => {
-    // 1. Lấy bài viết trực tiếp từ ref một cách đồng bộ
     const targetPost = postsRef.current.find((p) => p.id === postId);
     if (!targetPost) return;
 
     const wasLiked = targetPost.isLiked;
 
-    // 2. Optimistic Update: Cập nhật giao diện ngay lập tức
     setPosts((prev) =>
       prev.map((p) => {
         if (p.id !== postId) return p;
@@ -112,7 +106,6 @@ const toggleLike = useCallback(async (postId: number) => {
       }),
     );
 
-    // 3. Gọi API với dữ liệu chính xác
     try {
       if (wasLiked) {
         await postService.unlike(postId);
@@ -120,7 +113,6 @@ const toggleLike = useCallback(async (postId: number) => {
         await postService.like(postId);
       }
     } catch {
-      // 4. Nếu API lỗi, Rollback lại state cũ
       setPosts((prev) =>
         prev.map((p) => {
           if (p.id !== postId) return p;
@@ -132,7 +124,7 @@ const toggleLike = useCallback(async (postId: number) => {
         }),
       );
     }
-  }, []); // dependency array rỗng, giúp reference của toggleLike luôn ổn định
+  }, []);
 
   const handleIncreaseCommentCount = useCallback((postId: number) => {
     setPosts((prev) =>
@@ -147,7 +139,6 @@ const toggleLike = useCallback(async (postId: number) => {
   };
 
   useEffect(() => {
-    // Chỉ bắt sự kiện tạo bài viết mới ở bảng tin home
     if (feedType !== "home") return;
     const handler = () => refresh();
     window.addEventListener("post-created", handler);

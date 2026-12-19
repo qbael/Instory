@@ -77,7 +77,6 @@ export function PostManagement() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div
@@ -93,7 +92,6 @@ export function PostManagement() {
         </div>
       </div>
 
-      {/* Search */}
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" />
         <input
@@ -113,14 +111,12 @@ export function PostManagement() {
         )}
       </div>
 
-      {/* Loading state */}
       {isLoading && posts.length === 0 && (
         <div className="flex justify-center py-20">
           <Spinner size="lg" />
         </div>
       )}
 
-      {/* Empty state */}
       {!isLoading && posts.length === 0 && (
         <div className="py-20 text-center bg-bg-card rounded-2xl border border-border">
           <LayoutGrid className="mx-auto mb-3 h-12 w-12 text-text-secondary opacity-30" />
@@ -130,7 +126,6 @@ export function PostManagement() {
         </div>
       )}
 
-      {/* Posts grid */}
       <div className="grid gap-4">
         {posts.map((post) => (
           <PostCard
@@ -159,8 +154,6 @@ export function PostManagement() {
   );
 }
 
-// ─── Post Card ───────────────────────────────────────────────────────────────
-
 interface PostCardProps {
   post: AdminPost;
   isDeleting: boolean;
@@ -177,7 +170,6 @@ function PostCard({ post, isDeleting, onDelete }: PostCardProps) {
       }}
     >
       <div className="p-4">
-        {/* Top row: author + status + actions */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-3">
             <Avatar src={post.user.avatarUrl} alt={post.user.userName} size="sm" />
@@ -188,7 +180,6 @@ function PostCard({ post, isDeleting, onDelete }: PostCardProps) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Status badge */}
             {post.isDeleted ? (
               <span
                 className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
@@ -205,7 +196,6 @@ function PostCard({ post, isDeleting, onDelete }: PostCardProps) {
               </span>
             )}
 
-            {/* Delete button */}
             {!post.isDeleted && (
               <Button
                 variant="danger"
@@ -225,12 +215,10 @@ function PostCard({ post, isDeleting, onDelete }: PostCardProps) {
           </div>
         </div>
 
-        {/* Post content */}
         {post.content && (
           <p className="text-sm text-text-primary mb-3 line-clamp-3 leading-relaxed">{post.content}</p>
         )}
 
-        {/* Image preview */}
         {post.images.length > 0 && (
           <div className="flex gap-2 mb-3 overflow-x-auto pb-1">
             {post.images.slice(0, 4).map((img, i) => (
@@ -253,7 +241,6 @@ function PostCard({ post, isDeleting, onDelete }: PostCardProps) {
           </div>
         )}
 
-        {/* Stats row */}
         <div className="flex items-center gap-4 pt-2 border-t border-border">
           <span className="flex items-center gap-1.5 text-xs text-text-secondary">
             <Heart className="w-3.5 h-3.5 text-accent" />

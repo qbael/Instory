@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import { StoryBar } from "@/components/story/StoryBar";
 import { PostCard } from "@/components/post/PostCard";
 import { PostCardSkeleton } from "@/components/post/PostCardSkeleton";
@@ -26,10 +26,6 @@ export default function HomePage() {
   });
   const { hasNewPosts, dismissNewPosts } = useSignalRContext();
 
-  useEffect(() => {
-    console.log("Posts in state updated:", posts);
-  }, [posts]);
-
   const handleNewPosts = useCallback(() => {
     refresh();
     dismissNewPosts();
@@ -44,7 +40,6 @@ export default function HomePage() {
 
       <NewPostsBanner visible={hasNewPosts} onRefresh={handleNewPosts} />
 
-      {/* Post feed */}
       {showSkeletons && (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -63,12 +58,10 @@ export default function HomePage() {
         />
       ))}
 
-      {/* Infinite scroll sentinel */}
       <div ref={sentinelRef} className="flex justify-center py-4">
         {isLoading && posts.length > 0 && <Spinner />}
       </div>
 
-      {/* Empty state */}
       {!isLoading && posts.length === 0 && (
         <div className="py-16 text-center">
           <p className="text-lg font-semibold text-text-primary">
@@ -80,7 +73,6 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* End of feed */}
       {!hasMore && posts.length > 0 && (
         <p className="pb-8 text-center text-sm text-text-secondary">
           Bạn đã xem hết bài viết

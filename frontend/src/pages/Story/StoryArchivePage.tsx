@@ -74,7 +74,6 @@ export default function StoryArchivePage() {
 
   return (
     <div className="mx-auto max-w-[935px] px-4 py-6">
-      {/* Header */}
       <div className="mb-6 flex items-center gap-3">
         <button
           type="button"
@@ -124,14 +123,12 @@ export default function StoryArchivePage() {
                   </div>
                 )}
 
-                {/* Video badge */}
                 {s.mediaType === 'Video' && (
                   <div className="absolute right-1.5 top-1.5 rounded bg-black/60 p-0.5">
                     <Video className="h-3 w-3 text-white" />
                   </div>
                 )}
 
-                {/* Caption overlay on hover */}
                 {s.caption && s.mediaUrl && (
                   <div className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-4 transition-transform duration-200 group-hover:translate-y-0">
                     <p className="line-clamp-2 text-xs text-white">{s.caption}</p>
@@ -151,7 +148,6 @@ export default function StoryArchivePage() {
 
       <div ref={sentinelRef} />
 
-      {/* Viewer */}
       {viewerGroup && (
         <StoryViewer
           groups={[viewerGroup]}

@@ -91,12 +91,10 @@ export function StoryViewer({
     }
   }, [story]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Reset progress whenever the current story changes
   useEffect(() => {
     setProgress(0);
   }, [groupIdx, storyIdx]);
 
-  // Timer for image stories; video stories use onTimeUpdate instead
   useEffect(() => {
     if (isVideo || paused) {
       stopTimer();
@@ -114,7 +112,6 @@ export function StoryViewer({
     return stopTimer;
   }, [groupIdx, storyIdx, isVideo, paused, goNext, stopTimer]);
 
-  // Pause/resume video when paused state changes
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !isVideo) return;
@@ -175,14 +172,10 @@ export function StoryViewer({
       onDeleted?.(story.id);
       window.dispatchEvent(new CustomEvent('story-deleted'));
       if (wasLastInGroup) {
-        // Group will either be emptied & removed (idx stays, next group slides in)
-        // or we were past it already — advance to next group.
         if (!groupHadOneStory) setGroupIdx((i) => i + 1);
         setStoryIdx(0);
         setProgress(0);
       }
-      // Otherwise: after parent removes this story, storyIdx naturally points to
-      // what was the next story in the same group.
     } catch {
       toast.error('Xóa thất bại');
     } finally {
@@ -190,7 +183,6 @@ export function StoryViewer({
     }
   };
 
-  // After a deletion, the viewer can end up pointing past the last group — close it.
   useEffect(() => {
     if (groups.length === 0) {
       onClose();
@@ -205,7 +197,6 @@ export function StoryViewer({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95">
-      {/* Pause + delete + close buttons */}
       <div className="absolute right-4 top-4 z-10 flex items-center gap-3">
         <button
           type="button"
@@ -273,7 +264,6 @@ export function StoryViewer({
         </button>
       </div>
 
-      {/* Nav arrows */}
       {(groupIdx > 0 || storyIdx > 0) && (
         <button
           type="button"
@@ -293,9 +283,7 @@ export function StoryViewer({
         </button>
       )}
 
-      {/* Story card */}
       <div className="relative flex h-[calc(100vh-2rem)] max-h-[800px] w-full max-w-[440px] flex-col overflow-hidden rounded-xl bg-black">
-        {/* Progress bars */}
         <div className="absolute left-0 right-0 top-0 z-10 flex gap-1 px-2 pt-2">
           {group.stories.map((_, i) => (
             <div
@@ -312,7 +300,6 @@ export function StoryViewer({
           ))}
         </div>
 
-        {/* User info */}
         <div className="absolute left-0 right-0 top-4 z-10 flex items-center gap-2.5 px-3 pt-2">
           <Avatar
             src={group.user.avatarUrl}
@@ -324,7 +311,6 @@ export function StoryViewer({
           <span className="text-xs text-white/60">{timeAgo(story.createdAt)}</span>
         </div>
 
-        {/* Story media */}
         {story.mediaUrl ? (
           isVideo ? (
             <video
@@ -352,7 +338,6 @@ export function StoryViewer({
           </div>
         )}
 
-        {/* Caption + view count overlay */}
         {story.mediaUrl && (story.caption || isOwnStory) && (
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-10">
             {story.caption && (
@@ -367,7 +352,6 @@ export function StoryViewer({
           </div>
         )}
 
-        {/* Tap zones */}
         {!confirmDelete && !highlightPickerOpen && !menuOpen && (
           <div className="absolute inset-0 flex">
             <div className="w-1/3 cursor-pointer" onClick={goPrev} />
@@ -376,7 +360,6 @@ export function StoryViewer({
           </div>
         )}
 
-        {/* Highlight picker overlay */}
         {highlightPickerOpen && (
           <div className="absolute inset-0 z-20 flex flex-col bg-black/80">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
@@ -419,7 +402,6 @@ export function StoryViewer({
           </div>
         )}
 
-        {/* Delete confirm overlay */}
         {confirmDelete && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-end bg-black/60 pb-10">
             <p className="mb-5 text-base font-semibold text-white">Xóa story này?</p>

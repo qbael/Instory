@@ -20,7 +20,6 @@ export default function HashtagTrending() {
   const [isLoadingTrending, setIsLoadingTrending] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
   
-  // Dùng usePosts với hashtag đang được chọn. Nếu không có chọn thì truyền "none" để không fetch.
   const {
     posts,
     toggleLike,
@@ -30,14 +29,12 @@ export default function HashtagTrending() {
     hasMore,
     loadMore,
   } = usePosts(selectedHashtag ? { hashtag: selectedHashtag } : "none");
-  // console.log("Posts for hashtag", posts);
   const { sentinelRef } = useInfiniteScroll({
     hasMore,
     isLoading: postsLoading,
     onLoadMore: loadMore,
   });
 
-  // Tải hashtag trending lúc mới vào trang
   useEffect(() => {
     const loadTrendingHashtags = async () => {
       try {
@@ -45,7 +42,6 @@ export default function HashtagTrending() {
         const { data } = await hashtagService.getTrendingHashtags(5);
         setTrendingHashtags(data);
         
-        // Nếu ban đầu không có tag nào trên URL thì tự chọn tag Top 1
         if (!selectedHashtag && data.length > 0) {
           setSelectedHashtag(data[0].tag);
         }
@@ -60,7 +56,6 @@ export default function HashtagTrending() {
     loadTrendingHashtags();
   }, [selectedHashtag]);
 
-  // Tìm kiếm hashtag
   useEffect(() => {
     const timer = setTimeout(async () => {
       if (searchQuery.trim()) {
@@ -82,7 +77,6 @@ export default function HashtagTrending() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Danh sách hashtag cần hiển thị
   const displayedHashtags = useMemo(() => {
     if (searchQuery.trim()) {
       return searchResults;
@@ -90,19 +84,15 @@ export default function HashtagTrending() {
     return trendingHashtags;
   }, [searchQuery, searchResults, trendingHashtags]);
 
-  // Cập nhật khi user click chọn hashtag
   const handleSelectHashtag = (tag: string) => {
     setSelectedHashtag(tag);
-    setSearchParams({ tag }); // Cập nhật lại URL parameters
+    setSearchParams({ tag });
   };
 
   return (
     <div className="">
-      {/* Main Content */}
       <div className="">
-        {/* Search Header */}
         <div className="sticky top-0 z-10 mb-6 space-y-4 rounded-lg border border-border bg-bg-card p-4 shadow-sm">
-          {/* Search Input */}
           <div className="relative">
             <SearchIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-text-secondary z-[2]" />
             <Input
@@ -118,7 +108,6 @@ export default function HashtagTrending() {
           </div>
         </div>
 
-        {/* Danh sách Hashtags */}
         <div className="mb-6 rounded-lg border border-border bg-bg-card p-4">
           <h2 className="mb-4 font-semibold text-text-primary">
             {searchQuery.trim() ? "Kết quả tìm kiếm" : "Trending Hashtags"}
@@ -153,7 +142,6 @@ export default function HashtagTrending() {
           </div>
         </div>
 
-        {/* Posts Display */}
         {selectedHashtag && (
           <div className="space-y-4">
             <div className="p-4">
@@ -185,7 +173,6 @@ export default function HashtagTrending() {
                 ))}
               </div>
 
-              {/* Infinite Scroll Sentinel */}
               <div ref={sentinelRef} className="flex justify-center py-8">
                 {postsLoading && hasMore && posts.length > 0 && (
                   <Loader2 className="h-6 w-6 animate-spin text-primary" />

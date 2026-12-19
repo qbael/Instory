@@ -261,8 +261,6 @@ public class AuthServiceTests
         result.StatusCode.Should().Be(403);
     }
 
-    // SendSignupOtpAsync
-
     [Fact]
     public async Task SendSignupOtpAsync_Returns400_WhenEmailAlreadyExists()
     {
@@ -342,8 +340,6 @@ public class AuthServiceTests
         _emailOtpRepoMock.Verify(r => r.Update(existing), Times.Once);
         _emailOtpRepoMock.Verify(r => r.AddAsync(It.IsAny<EmailOtp>()), Times.Never);
     }
-
-    // VerifySignupOtpAsync
 
     [Fact]
     public async Task VerifySignupOtpAsync_Returns404_WhenNoPendingOtp()

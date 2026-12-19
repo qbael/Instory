@@ -8,8 +8,6 @@ import {addRealtimeNotification, fetchUnreadCount} from '@/store/slices/notifica
 import {SIGNALR_URL} from '@/utils/constants';
 import type {Notification, NotificationType} from '@/types';
 
-// ─── Config ───────────────────────────────────────────────────────────────────
-
 const iconConfig: Record<NotificationType, { icon: React.ElementType; color: string }> = {
   FriendRequestReceived: { icon: UserPlus,     color: '#22c55e' },
   FriendRequestAccepted: { icon: Users,         color: '#22c55e' },
@@ -40,8 +38,6 @@ function getNavigateTo(n: Notification): string | undefined {
   }
 }
 
-// ─── Hook ─────────────────────────────────────────────────────────────────────
-
 export const isOwnNewPost = (post: { actorId?: number } | undefined, userId?: number) =>
   post?.actorId !== undefined && post.actorId === userId;
 
@@ -56,20 +52,17 @@ export function useSignalR() {
 
   const dismissNewPosts = useCallback(() => setHasNewPosts(false), []);
 
-  // Fetch initial unread count as soon as the user is authenticated
   useEffect(() => {
     if (isAuthenticated) {
       dispatch(fetchUnreadCount());
     }
   }, [isAuthenticated, dispatch]);
 
-  // Stable refs — SignalR handlers always see latest values without triggering reconnect
   const navigateRef = useRef(navigate);
   const locationRef = useRef(location.pathname);
   useEffect(() => { navigateRef.current = navigate; }, [navigate]);
   useEffect(() => { locationRef.current = location.pathname; }, [location.pathname]);
 
-  // SignalR connect/disconnect follows the authenticated account.
   useEffect(() => {
     if (!isAuthenticated) {
       connectionRef.current?.stop().catch(() => {});
@@ -88,7 +81,6 @@ export function useSignalR() {
     connection.on('ReceiveNotification', (notification: Notification) => {
       dispatch(addRealtimeNotification(notification));
 
-      // Don't show toast when already viewing the notifications page
       if (locationRef.current === '/notifications') return;
 
       const cfg = iconConfig[notification.type];

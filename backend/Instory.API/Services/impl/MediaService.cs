@@ -103,7 +103,6 @@ public class MediaService : IMediaService
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.UserInfo.Length > 0)
             return false;
 
-        // Accept legacy S3 URLs as well as the configured CloudFront origin.
         foreach (var baseUrl in new[] { PublicBaseUrl, S3BaseUrl })
         {
             var origin = new Uri(baseUrl);

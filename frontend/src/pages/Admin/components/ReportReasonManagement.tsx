@@ -80,7 +80,6 @@ export function ReportReasonManagement() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div
@@ -96,7 +95,6 @@ export function ReportReasonManagement() {
         </div>
       </div>
 
-      {/* Create form */}
       <div className="rounded-2xl border border-border bg-bg-card p-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
@@ -145,7 +143,6 @@ export function ReportReasonManagement() {
         </div>
       </div>
 
-      {/* List */}
       <div className="overflow-x-auto bg-bg-card rounded-2xl border border-border shadow-sm">
         {isLoading && reasons.length === 0 ? (
           <div className="flex justify-center py-16">

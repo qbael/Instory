@@ -57,7 +57,6 @@ export default function NotificationsPage() {
 
   return (
     <div>
-      {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Thông báo</h1>
         {unreadCount > 0 && (
@@ -68,7 +67,6 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      {/* Skeletons */}
       {showSkeletons && (
         <div className="rounded-lg border border-border bg-bg-card">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -77,7 +75,6 @@ export default function NotificationsPage() {
         </div>
       )}
 
-      {/* Grouped notifications */}
       {groups.map((group) => (
         <div key={group.label} className="mb-4">
           <h2 className="mb-2 text-sm font-semibold text-text-secondary">
@@ -95,12 +92,10 @@ export default function NotificationsPage() {
         </div>
       ))}
 
-      {/* Sentinel */}
       <div ref={sentinelRef} className="flex justify-center py-4">
         {isLoading && notifications.length > 0 && <Spinner />}
       </div>
 
-      {/* Empty state */}
       {!isLoading && notifications.length === 0 && (
         <div className="py-20 text-center">
           <p className="text-lg font-semibold text-text-primary">

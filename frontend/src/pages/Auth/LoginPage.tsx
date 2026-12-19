@@ -49,7 +49,6 @@ export default function LoginPage() {
 
   return (
     <>
-      {/* Form card */}
       <div className="rounded-xl border border-border bg-bg-card px-8 py-10">
         <h2 className="mb-6 text-center text-lg font-semibold text-text-primary">
           Đăng nhập vào tài khoản
@@ -129,7 +128,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Register link card */}
       <div className="mt-3 rounded-xl border border-border bg-bg-card px-8 py-5 text-center text-sm">
         Chưa có tài khoản?{' '}
         <Link

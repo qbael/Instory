@@ -7,7 +7,6 @@ export function RightPanel() {
 
   return (
     <div className="sticky top-8 hidden xl:block w-[293px] shrink-0 pl-8">
-      {/* Current user */}
       {user && (
         <Link
           to={`/profile/${user.userName}`}
@@ -29,7 +28,6 @@ export function RightPanel() {
         </Link>
       )}
 
-      {/* Suggested for you */}
       <div className="mt-6">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-sm font-semibold text-text-secondary">
@@ -47,7 +45,6 @@ export function RightPanel() {
         </p>
       </div>
 
-      {/* Footer links */}
       <div className="mt-10 space-y-3">
         <p className="flex flex-wrap gap-x-1.5 text-[11px] text-text-secondary/50">
           <span>Giới thiệu</span>&middot;<span>Hỗ trợ</span>&middot;<span>Báo chí</span>

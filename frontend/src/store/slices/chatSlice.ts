@@ -90,7 +90,6 @@ const chatSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // fetchUserChats
       .addCase(fetchUserChats.pending, (state) => {
         state.isLoadingChats = true;
         state.error = null;
@@ -104,7 +103,6 @@ const chatSlice = createSlice({
         state.error = 'Failed to load chats';
       })
 
-      // fetchChatMessages
       .addCase(fetchChatMessages.pending, (state) => {
         state.isLoadingMessages = true;
       })
@@ -120,7 +118,6 @@ const chatSlice = createSlice({
         state.isLoadingMessages = false;
       })
 
-      // sendMessage
       .addCase(sendMessage.pending, (state) => {
         state.isSending = true;
       })
@@ -132,7 +129,6 @@ const chatSlice = createSlice({
         state.isSending = false;
       })
 
-      // sendMediaMessage
       .addCase(sendMediaMessage.pending, (state) => {
         state.isSending = true;
       })

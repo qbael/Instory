@@ -85,12 +85,10 @@ export function PostDetailModal({
   const images = post.images ?? [];
   const hasMultiple = images.length > 1;
 
-  // Sync isLiked from parent
   useEffect(() => {
     setLocalIsLiked(isLiked);
   }, [isLiked]);
 
-  // Load comments on mount
   useEffect(() => {
     setCommentsLoading(true);
     postService
@@ -105,13 +103,11 @@ export function PostDetailModal({
       .finally(() => setCommentsLoading(false));
   }, [post.id]);
 
-  // Infinite scroll handler
   useEffect(() => {
     const handleScroll = () => {
       if (!commentsContainerRef.current) return;
       const { scrollTop, scrollHeight, clientHeight } = commentsContainerRef.current;
       
-      // Load more when scrolled to bottom
       if (scrollHeight - scrollTop - clientHeight < 100 && hasMoreComments && !isLoadingMore && !commentsLoading) {
         setIsLoadingMore(true);
         const nextPage = commentsPage + 1;
@@ -139,7 +135,6 @@ export function PostDetailModal({
     }
   }, [post.id, commentsPage, hasMoreComments, isLoadingMore, commentsLoading]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { if (showOptions) setShowOptions(false); else onClose(); }
@@ -180,7 +175,6 @@ export function PostDetailModal({
       onCommentAdded?.(post.id);
       setNewComment('');
       
-      // Scroll to top
       if (commentsContainerRef.current) {
         setTimeout(() => {
           commentsContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -213,7 +207,6 @@ export function PostDetailModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/85"
       onClick={(e) => { if (e.target === backdropRef.current && !showOptions) onClose(); }}
     >
-      {/* Close */}
       <button
         type="button"
         onClick={onClose}
@@ -222,10 +215,8 @@ export function PostDetailModal({
         <X className="h-7 w-7" />
       </button>
 
-      {/* Main dialog */}
       <div className="flex h-[90vh] max-h-[860px] w-[90vw] max-w-5xl flex-col overflow-hidden rounded-none bg-bg-card shadow-2xl sm:rounded-xl md:flex-row">
 
-        {/* ── Left: image ──────────────────────────────────────────── */}
         <div className={cn("relative h-[40%] shrink-0 items-center justify-center bg-black md:flex md:h-auto md:flex-1", images.length > 0 ? "flex" : "hidden")}>
           {images.length > 0 ? (
             <img
@@ -273,10 +264,8 @@ export function PostDetailModal({
           )}
         </div>
 
-        {/* ── Right panel ──────────────────────────────────────────── */}
         <div className="flex min-h-0 w-full flex-1 flex-col border-border md:w-[380px] md:flex-none md:border-l">
 
-          {/* Header */}
           <div className="flex items-center gap-3 border-b border-border px-4 py-3">
             <Link to={`/profile/${post.user.userName}`} onClick={onClose}>
               <Avatar src={post.user.avatarUrl} alt={post.user.userName} size="sm" />
@@ -297,9 +286,7 @@ export function PostDetailModal({
             </button>
           </div>
 
-          {/* Scrollable: caption + comments */}
           <div ref={commentsContainerRef} className="flex-1 overflow-y-auto">
-            {/* Caption */}
             {post.content && (
               <div className="flex gap-3 px-4 py-3">
                 <Link to={`/profile/${post.user.userName}`} onClick={onClose} className="shrink-0">
@@ -321,7 +308,6 @@ export function PostDetailModal({
               </div>
             )}
 
-            {/* Comments */}
             {commentsLoading ? (
               <div className="flex justify-center py-6">
                 <Spinner size="sm" />
@@ -349,9 +335,7 @@ export function PostDetailModal({
             )}
           </div>
 
-          {/* Fixed footer */}
           <div className="border-t border-border">
-            {/* Actions */}
             <div className="flex items-center justify-between px-4 py-2.5">
               <div className="flex items-center gap-4">
                 <button
@@ -386,19 +370,16 @@ export function PostDetailModal({
               </div>
             </div>
 
-            {/* Likes count */}
             {localLikesCount > 0 && (
               <p className="px-4 pb-1 text-sm font-semibold">
                 {localLikesCount.toLocaleString()} lượt thích
               </p>
             )}
 
-            {/* Date */}
             <p className="px-4 pb-2 text-[11px] uppercase tracking-wide text-text-secondary">
               {formatPostDate(post.createdAt)}
             </p>
 
-            {/* Comment input */}
             <div className="flex items-center gap-2 border-t border-border px-4 py-2.5">
               <Smile className="h-6 w-6 shrink-0 cursor-pointer text-text-secondary" />
               <form onSubmit={handleSubmitComment} className="flex flex-1 items-center gap-2">
@@ -432,7 +413,6 @@ export function PostDetailModal({
         onClose={() => setShowShareModal(false)}
       />
 
-      {/* ── Options sheet ─────────────────────────────────────────── */}
       {showOptions && (
         <div
           className="absolute inset-0 z-60 flex items-center justify-center bg-black/50"

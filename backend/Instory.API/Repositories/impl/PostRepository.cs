@@ -58,7 +58,7 @@ public class PostRepository : Repository<Post>, IPostRepository
     public IQueryable<Post> GetPostsByHashtag(string tag)
     {
         return _dbSet
-            .Where(p => p.PostHashtags.Any(ph => ph.Hashtag.Tag == tag) && !p.IsDeleted) // Any equivalent to EXISTS in SQL
+            .Where(p => p.PostHashtags.Any(ph => ph.Hashtag.Tag == tag) && !p.IsDeleted)
             .OrderByDescending(p => p.CreatedAt);
     }
 
@@ -81,7 +81,6 @@ public class PostRepository : Repository<Post>, IPostRepository
         .Include(p => p.PostImages)
         .AsNoTracking();
 
-        // Sử dụng ILike để tìm kiếm chuỗi (bao gồm cả hashtag nếu query có dấu #)
         var posts = await queryable
             .Where(p => EF.Functions.ILike(p.Content!, $"%{query}%"))
             .OrderByDescending(p => p.LikeCount)

@@ -78,25 +78,8 @@ export const PostActions = memo(function PostActions({
             </div>
           )}
         </div>
-        {/* <button
-          type="button"
-          className="cursor-pointer text-text-primary hover:text-text-secondary"
-          aria-label="Lưu"
-          title='Lưu'
-        >
-          <Bookmark className="h-6 w-6" />
-        </button> */}
       </div>
         
-      {/* {commentsCount > 0 && (
-        <button
-          type="button"
-          onClick={onCommentClick}
-          className="mt-1 cursor-pointer text-sm text-text-secondary"
-        >
-          Xem tất cả {commentsCount} bình luận
-        </button>
-      )} */}
     </div>
   );
 });

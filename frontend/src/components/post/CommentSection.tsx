@@ -62,7 +62,6 @@ export function CommentSection({
 
     const { scrollTop, clientHeight, scrollHeight } = scrollRef.current;
     
-    // Nếu khoảng cách cuộn đến đáy còn ít hơn 5px thì bắt đầu load thêm
     if (scrollHeight - scrollTop - clientHeight < 5) {
       loadComments(page + 1);
     }
@@ -75,15 +74,14 @@ export function CommentSection({
     setIsSubmitting(true);
     try {
       const { data } = await postService.addComment(postId, content);
-      // console.log('Add comment response:', data);
       const newAddedComment = data.data;
 
       const completeComment = {
         ...newAddedComment,
         createdAt: newAddedComment.createdAt || new Date().toISOString(),
         user: {
-          userName: user?.userName, // Lấy từ state Auth của bạn
-          avatarUrl: user?.avatarUrl, // Lấy từ state Auth của bạn
+          userName: user?.userName,
+          avatarUrl: user?.avatarUrl,
         },
       } as Comment;
       setComments((prev) => [completeComment, ...prev]);
@@ -109,7 +107,6 @@ export function CommentSection({
     }
   }, [showComments, postId, isLoaded, loadComments]);
   return (
-    // {/* Hiển thị spinner khi load trang 1 */}
     <div className="border-t border-border">
       {isLoading && page === 1 && (
         <div className="flex justify-center py-4">
@@ -118,7 +115,6 @@ export function CommentSection({
       )}
 
       <div ref={commentsTopRef}></div>
-      {/* Comment list */}
       {comments.length > 0 && (
         <div 
           ref={scrollRef}
@@ -147,7 +143,6 @@ export function CommentSection({
             </div>
           ))}
 
-          {/* Spinner hiển thị ở dưới cùng khi đang load thêm comment */}
           {isLoadingMore && (
             <div className="flex justify-center py-2">
               <Spinner size="sm" />
@@ -156,7 +151,6 @@ export function CommentSection({
         </div>
       )}
 
-      {/* Add comment input */}
       <div className="flex items-center gap-2 border-t border-border px-3 py-2.5 w-full">
         <Avatar src={user?.avatarUrl} alt={user?.userName ?? ""} size="xs" />
         <form

@@ -51,9 +51,6 @@ export function MobileNav() {
             <item.icon
               className={cn('h-6 w-6', isActive && 'stroke-[2.5]')}
             />
-            {/* {item.badge && (
-              <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-error" />
-            )} */}
           </Link>
         );
       })}

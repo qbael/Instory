@@ -13,7 +13,7 @@ public class LikeController : ControllerBase
         _likeService = likeService;
     }
 
-    [Authorize] // require login
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Like(int postId)
     {
@@ -25,7 +25,7 @@ public class LikeController : ControllerBase
 
         return Ok(new ServiceResponse<string> { Success = true, Message = "Đã thích bài viết" });
     }
-    [Authorize] // require login
+    [Authorize]
     [HttpDelete]
     public async Task<IActionResult> Unlike(int postId)
     {

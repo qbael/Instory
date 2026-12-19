@@ -15,8 +15,6 @@ import {chatService} from '@/services/chatService';
 import type {Chat, Friend} from '@/types/chat';
 import {Link} from "react-router";
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
 function formatTime(iso: string) {
     return new Date(iso).toLocaleTimeString('vi-VN', {
         hour: '2-digit',
@@ -63,8 +61,6 @@ function getChatAvatar(chat: Chat, currentUserId: number | undefined) {
     if (chat.type === 'Group') return null;
     return chat.participants.find((p) => p.userId !== currentUserId)?.avatarUrl ?? null;
 }
-
-// ─── ConversationItem ────────────────────────────────────────────────────────
 
 function ConversationItem({
                               chat,
@@ -119,8 +115,6 @@ function ConversationItem({
         </button>
     );
 }
-
-// ─── MessageBubble ───────────────────────────────────────────────────────────
 
 function MessageBubble({
                            isMine,
@@ -189,8 +183,6 @@ function MessageBubble({
     );
 }
 
-// ─── ChatWindow ──────────────────────────────────────────────────────────────
-
 function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
     const dispatch = useAppDispatch();
     const currentUser = useAppSelector((s) => s.auth.user);
@@ -254,7 +246,6 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
 
     return (
         <div className="flex h-full flex-col">
-            {/* Header */}
             <div
                 className="flex items-center gap-3 border-b px-4 py-3"
                 style={{borderColor: '#dbdbdb', background: '#fff'}}
@@ -352,7 +343,6 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
                 )}
             </div>
 
-            {/* Image preview strip */}
             {preview && (
                 <div
                     className="flex items-center gap-2 border-t px-4 py-2"
@@ -375,7 +365,6 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
                 </div>
             )}
 
-            {/* Input bar */}
             <div
                 className="flex items-center gap-2 border-t px-4 py-3"
                 style={{borderColor: '#dbdbdb', background: '#fff'}}
@@ -428,8 +417,6 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
     );
 }
 
-// ─── EmptyState ──────────────────────────────────────────────────────────────
-
 function EmptyState() {
     return (
         <div className="flex h-full flex-col items-center justify-center gap-4" style={{color: '#8e8e8e'}}>
@@ -450,8 +437,6 @@ function EmptyState() {
         </div>
     );
 }
-
-// ─── CreateGroupChatModal ────────────────────────────────────────────────────
 
 function CreateGroupChatModal({
                                   isOpen,
@@ -531,7 +516,6 @@ function CreateGroupChatModal({
                 className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-2xl shadow-2xl"
                 style={{background: '#fff', maxHeight: '80vh'}}
             >
-                {/* Header */}
                 <div
                     className="flex items-center justify-between border-b px-5 py-4"
                     style={{borderColor: '#dbdbdb'}}
@@ -548,7 +532,6 @@ function CreateGroupChatModal({
                     </button>
                 </div>
 
-                {/* Group name */}
                 <div className="border-b px-5 py-3" style={{borderColor: '#efefef'}}>
                     <input
                         value={groupName}
@@ -559,7 +542,6 @@ function CreateGroupChatModal({
                     />
                 </div>
 
-                {/* Search */}
                 <div className="border-b px-5 py-3" style={{borderColor: '#efefef'}}>
                     <div
                         className="flex items-center gap-2 rounded-xl px-3 py-2"
@@ -576,7 +558,6 @@ function CreateGroupChatModal({
                     </div>
                 </div>
 
-                {/* Selected chips */}
                 {selected.size > 0 && (
                     <div
                         className="flex flex-wrap gap-1.5 border-b px-5 py-2.5"
@@ -610,7 +591,6 @@ function CreateGroupChatModal({
                     </div>
                 )}
 
-                {/* Friends list */}
                 <div className="flex-1 overflow-y-auto px-2 py-2" style={{minHeight: '200px'}}>
                     {loading ? (
                         <div className="flex items-center justify-center py-10">
@@ -660,7 +640,6 @@ function CreateGroupChatModal({
                     )}
                 </div>
 
-                {/* Footer */}
                 <div className="border-t px-5 py-4" style={{borderColor: '#dbdbdb'}}>
                     <button
                         onClick={handleCreate}
@@ -682,8 +661,6 @@ function CreateGroupChatModal({
     );
 }
 
-// ─── ChatPage ────────────────────────────────────────────────────────────────
-
 export default function ChatPage() {
     const dispatch = useAppDispatch();
     const currentUser = useAppSelector((s) => s.auth.user);
@@ -696,7 +673,6 @@ export default function ChatPage() {
     useChatSignalR();
 
     useEffect(() => {
-        console.log('Fetching user chats...');
         dispatch(fetchUserChats());
     }, [dispatch]);
 

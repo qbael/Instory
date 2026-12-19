@@ -1,4 +1,3 @@
-// utils/ConfirmDialog.js
 class ConfirmDialog {
   static show({
     title = "Xác nhận",
@@ -49,10 +48,9 @@ class ConfirmDialog {
       if (!confirmBtn || !cancelBtn) return;
 
       confirmBtn.onclick = () => {
-        if (isLoading) return; // chống spam click
+        if (isLoading) return;
         isLoading = true;
 
-        // disable button + UI feedback
         confirmBtn.setAttribute("disabled", "true");
         confirmBtn.classList.add("opacity-50", "cursor-not-allowed");
         confirmBtn.innerText = "Đang xử lý...";

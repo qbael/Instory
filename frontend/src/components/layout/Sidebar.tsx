@@ -53,7 +53,6 @@ export function Sidebar() {
         'md:flex md:w-[72px] lg:w-[220px]',
       )}
     >
-      {/* Logo */}
       <div className="flex h-[73px] justify-center items-center px-3 lg:px-6 lg:justify-start">
         <Link to="/" className="flex items-center gap-2 text-text-primary no-underline">
           <Camera className="h-6 w-6 shrink-0 text-accent lg:hidden" />
@@ -63,7 +62,6 @@ export function Sidebar() {
         </Link>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 space-y-0.5 px-3">
         {navItems.map((item) => {
           const isActive = item.to ? location.pathname === item.to : false;
@@ -120,7 +118,6 @@ export function Sidebar() {
         })}
       </nav>
 
-      {/* Bottom: Logout */}
       <div className="border-t border-border px-3 py-3">
         <button
           type="button"

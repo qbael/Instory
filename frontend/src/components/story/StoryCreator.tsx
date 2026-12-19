@@ -122,7 +122,6 @@ export function StoryCreator() {
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Tạo story mới" size="md">
       <div className="p-5">
-        {/* Media upload / preview */}
         {mediaPreview ? (
           <div className="relative mb-4 overflow-hidden rounded-lg bg-black/5">
             <img
@@ -175,7 +174,6 @@ export function StoryCreator() {
           className="hidden"
         />
 
-        {/* Caption */}
         <textarea
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
@@ -185,7 +183,6 @@ export function StoryCreator() {
           className="mb-4 w-full resize-none rounded-lg border border-border bg-bg px-3 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
 
-        {/* Highlight selector */}
         <div className="mb-4">
           <label className="mb-1.5 block text-xs font-medium text-text-secondary">
             Thêm vào highlight (tuỳ chọn)

@@ -25,7 +25,7 @@ public class LikeService : ILikeService
 
         if (existingLike != null)
         {
-            bool isCurrentlyLiked = !existingLike.IsDeleted; // Check if the like is currently active
+            bool isCurrentlyLiked = !existingLike.IsDeleted;
             existingLike.IsDeleted = isCurrentlyLiked;
             existingLike.UpdatedAt = DateTime.UtcNow;
             if (isCurrentlyLiked) post.LikeCount = Math.Max(0, post.LikeCount - 1);
@@ -38,7 +38,7 @@ public class LikeService : ILikeService
         }
 
 
-        await _postRepository.SaveChangesAsync(); // save change in Like and Post
+        await _postRepository.SaveChangesAsync();
         if (existingLike == null || !existingLike.IsDeleted)
         {
             try
@@ -50,11 +50,4 @@ public class LikeService : ILikeService
         }
         return true;
     }
-
-    // public async Task<IEnumerable<Like>> GetUserLikedPostsAsync(int userId)
-    // {
-    //     var posts = await _likeRepository.GetLikePostIdsByUserIdAsync(userId);
-
-
-    // }
 }

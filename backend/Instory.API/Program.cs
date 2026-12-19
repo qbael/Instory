@@ -174,8 +174,6 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
     {
         RegionEndpoint = RegionEndpoint.GetBySystemName(awsSettings.Region)
     };
-    // Local dev: dùng explicit credentials từ appsettings.Development.json
-    // Production (EC2): dùng IAM Role tự động — không cần credentials trong Secrets Manager
     if (!string.IsNullOrEmpty(awsSettings.AccessKey) && !string.IsNullOrEmpty(awsSettings.SecretKey))
         return new AmazonS3Client(new BasicAWSCredentials(awsSettings.AccessKey, awsSettings.SecretKey), config);
     return new AmazonS3Client(config);

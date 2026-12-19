@@ -59,9 +59,6 @@ export const postService = {
       content,
     });
   },
-  // addComment(postId: number, payload: { content: string }) {
-  //       return api.post(`${BASE}/${postId}/comments`, payload);
-  // },
   deleteComment(commentId: number) {
     return api.delete(`${BASE}/comments/${commentId}`);
   },

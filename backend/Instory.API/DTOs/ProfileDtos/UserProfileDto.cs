@@ -48,12 +48,10 @@ public record UserProfileDto
     {
         if (user.Id == currentUserId) return (null, null, null);
 
-        // profile user sent request TO current user → current user is addressee (not requester)
         var sent = user.SentFriendRequests
             .FirstOrDefault(f => f.AddresseeId == currentUserId);
         if (sent != null) return (sent.Status, sent.Id, false);
 
-        // current user sent request TO profile user → current user is requester
         var received = user.ReceivedFriendRequests
             .FirstOrDefault(f => f.RequesterId == currentUserId);
         if (received != null) return (received.Status, received.Id, true);

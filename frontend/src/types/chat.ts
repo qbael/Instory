@@ -1,5 +1,3 @@
-// ─── Chat Types ──────────────────────────────────────────────────────────────
-
 export interface ChatParticipant {
   userId: number;
   fullName: string | null;

@@ -112,21 +112,18 @@ export function CreateHighlightModal() {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={handleClose}
         aria-hidden
       />
 
-      {/* sheet */}
       <div
         role="dialog"
         aria-modal
         className="relative z-10 flex w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-bg-card shadow-2xl"
         style={{ maxHeight: '85vh' }}
       >
-        {/* ── Header ── */}
         <div className="relative flex items-center justify-center border-b border-border py-3">
           {headerConfig.back && (
             <button
@@ -147,7 +144,6 @@ export function CreateHighlightModal() {
           </button>
         </div>
 
-        {/* ── Step 1: Name ── */}
         {step === 'name' && (
           <div className="flex flex-col">
             <div className="px-4 py-5">
@@ -178,7 +174,6 @@ export function CreateHighlightModal() {
           </div>
         )}
 
-        {/* ── Step 2: Pick stories ── */}
         {step === 'pick' && (
           <div className="flex min-h-0 flex-1 flex-col">
             {isLoading ? (
@@ -223,15 +218,12 @@ export function CreateHighlightModal() {
                         />
                       )}
 
-                      {/* date label */}
                       <div className="absolute left-1.5 top-1.5 whitespace-pre-line text-left text-[9px] font-bold leading-tight text-white drop-shadow">
                         {formatStoryDate(story.createdAt)}
                       </div>
 
-                      {/* overlay */}
                       <div className={cn('absolute inset-0 transition-colors', isSelected && 'bg-black/20')} />
 
-                      {/* selector circle */}
                       <div
                         className={cn(
                           'absolute bottom-2 right-2 flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all',
@@ -266,10 +258,8 @@ export function CreateHighlightModal() {
           </div>
         )}
 
-        {/* ── Step 3: Cover ── */}
         {step === 'cover' && (
           <div className="flex flex-col">
-            {/* big circular preview */}
             <div className="flex justify-center px-6 py-6">
               <div className="h-52 w-52 overflow-hidden rounded-full border-2 border-border bg-border">
                 {coverStory?.mediaUrl && coverStory.mediaType === 'Image' && (
@@ -290,7 +280,6 @@ export function CreateHighlightModal() {
               </div>
             </div>
 
-            {/* thumbnail strip */}
             <div className="flex gap-1.5 overflow-x-auto px-4 pb-4 scrollbar-none">
               {selectedStories.map((story) => (
                 <button

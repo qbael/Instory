@@ -14,7 +14,6 @@ public sealed class AudioCallOptions
 
     private static bool IsIceUrl(string url, string scheme, string secureScheme)
     {
-        // ICE server URLs use an opaque scheme, without // or user info.
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != scheme && uri.Scheme != secureScheme))
             return false;
 

@@ -42,7 +42,6 @@ export function useSearch(type: SearchType) {
   }, []);
 
   const toggleLike = useCallback(async (postId: number) => {
-    // 1. Lấy dữ liệu bài viết hiện tại
     if (!results?.posts) return;
     
     const targetPost = results.posts.find((p) => p.id === postId);
@@ -50,12 +49,11 @@ export function useSearch(type: SearchType) {
 
     const wasLiked = targetPost.isLiked;
 
-    // 2. Optimistic Update: Cập nhật object `results` chứa mảng `posts`
     setResults((prev) => {
-      if (!prev) return prev; // Đề phòng prev null
+      if (!prev) return prev;
       
       return {
-        ...prev, // Giữ nguyên users và hashtags
+        ...prev,
         posts: prev.posts.map((p) => {
           if (p.id !== postId) return p;
           return {
@@ -67,7 +65,6 @@ export function useSearch(type: SearchType) {
       };
     });
 
-    // 3. Gọi API
     try {
       if (wasLiked) {
         await postService.unlike(postId);
@@ -75,7 +72,6 @@ export function useSearch(type: SearchType) {
         await postService.like(postId);
       }
     } catch {
-      // 4. Rollback: Phục hồi lại trạng thái cũ cho riêng bài viết bị lỗi
       setResults((prev) => {
         if (!prev) return prev;
         

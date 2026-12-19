@@ -19,15 +19,9 @@ public class HashtagService : IHashtagService
     {
         if (string.IsNullOrWhiteSpace(caption)) return new List<string>();
 
-        // \p{L} bắt tất cả các chữ cái có dấu trong Unicode
-        // \p{N} bắt các chữ số
-        // _ bắt dấu gạch dưới
         var matches = Regex.Matches(caption, @"#([\p{L}\p{N}_]+)");
 
         return matches
-            // Lấy Group 1 để bỏ qua dấu # mà không cần Substring
-            //Full macth: m.Value = #database 
-            //Group 1 (....): m.Group[1].Value = database
             .Select(m => m.Groups[1].Value.ToLower())
             .Distinct()
             .ToList();
@@ -72,10 +66,8 @@ public class HashtagService : IHashtagService
 
         foreach (var tag in tags)
         {
-            // 1. tìm hashtag
             var hashtag = await _hashtagRepository.GetByTagAsync(tag);
 
-            // 2. nếu chưa có → tạo mới
             if (hashtag == null)
             {
                 hashtag = new Hashtag
@@ -89,17 +81,14 @@ public class HashtagService : IHashtagService
                 await _hashtagRepository.SaveChangesAsync();
             }
 
-            // 3. tăng post_count
             await _hashtagRepository.IncreasePostCountAsync(hashtag.Id);
 
-            // 4. insert mapping
             postHashtags.Add(new PostHashtag
             {
                 PostId = postId,
                 HashtagId = hashtag.Id
             });
 
-            // 5. update trending
             await UpsertTrendAsyncService(hashtag.Id, DateTime.UtcNow);
         }
 
@@ -113,10 +102,8 @@ public class HashtagService : IHashtagService
         var last3Days = now.AddDays(-3);
         var last7Days = now.AddDays(-7);
 
-        // Get data recent 7 days
         var trendQuery = _hashtagTrendRepository.GetRecentTrends(last7Days);
 
-        // Group + Calc
         var grouped = trendQuery
             .GroupBy(ht => ht.HashtagId)
             .Select(g => new
@@ -127,14 +114,12 @@ public class HashtagService : IHashtagService
                 Last7d = g.Sum(x => x.PostCount)
             });
 
-        // Calc score
         var scored = grouped.Select(x => new
         {
             x.HashtagId,
             Score = x.Last24h * 0.5 + x.Last3d * 0.3 + x.Last7d * 0.2
         });
 
-        // Join Hashtag + return DTO
         var result = await scored
             .OrderByDescending(x => x.Score)
             .Take(top)
@@ -183,7 +168,6 @@ public class HashtagService : IHashtagService
         var tagsToAdd = newTags.Except(oldTags, StringComparer.OrdinalIgnoreCase).ToList();
         var tagsToRemove = oldTags.Except(newTags, StringComparer.OrdinalIgnoreCase).ToList();
 
-        // var today = DateTime.UtcNow;
         var trendDate = postCreateAt.Date;
         foreach (var tag in tagsToRemove)
         {
@@ -192,19 +176,16 @@ public class HashtagService : IHashtagService
             {
                 await _hashtagRepository.DecreasePostCountAsync(hashtag.Id);
 
-                // Gỡ mapping trong bảng posthashtag
                 var postHashtag = await _postHashtagRepository.GetByPostAndHashtagAsync(postId, hashtag.Id);
                 if (postHashtag != null)
                 {
                     _postHashtagRepository.Remove(postHashtag);
                 }
 
-                // Trừ PostCount bên trong hashtagtrending
                 await DecreaseTrendAsyncService(hashtag.Id, trendDate);
             }
         }
 
-        // Xử lý thêm hashtag mới 
         var newPostHashtag = new List<PostHashtag>();
 
         foreach (var tag in tagsToAdd)

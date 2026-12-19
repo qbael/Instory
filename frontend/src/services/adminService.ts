@@ -49,7 +49,6 @@ export interface AdminUsersParams extends PaginationParams {
 }
 
 export const adminService = {
-  // ─── Reports ────────────────────────────────────────────────────────────
   getReports(params?: PaginationParams) {
     return api.get<PaginatedResponse<AdminReport>>(`${BASE}/reports`, { params });
   },
@@ -58,7 +57,6 @@ export const adminService = {
     return api.put(`${BASE}/reports/${reportId}/resolve`, { action });
   },
 
-  // ─── Report Reasons ─────────────────────────────────────────────────────
   getReportReasons() {
     return api.get<AdminReportReason[]>(`${BASE}/report-reasons`);
   },
@@ -71,7 +69,6 @@ export const adminService = {
     return api.delete(`${BASE}/report-reasons/${reasonId}`);
   },
 
-  // ─── Users ──────────────────────────────────────────────────────────────
   getUsers(params?: AdminUsersParams) {
     return api.get<PaginatedResponse<User>>(`${BASE}/users`, { params });
   },
@@ -84,7 +81,6 @@ export const adminService = {
     return api.post(`${BASE}/users/${userId}/toggle-block`);
   },
 
-  // ─── Posts ──────────────────────────────────────────────────────────────
   getPosts(params?: AdminPostsParams) {
     return api.get<PaginatedResponse<AdminPost>>(`${BASE}/posts`, { params });
   },

@@ -23,7 +23,7 @@ public class StoryService : IStoryService
     private static readonly string[] AllowedImageMimes =
         ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
-    private const long MaxImageBytes = 10L * 1024 * 1024; // 10 MB
+    private const long MaxImageBytes = 10L * 1024 * 1024;
 
     public StoryService(IStoryRepository storyRepository, IMediaService mediaService, InstoryDbContext context)
     {

@@ -41,7 +41,6 @@ body {
   box-sizing: border-box;
 }
 
-/* In the base layer so Tailwind utilities (text-*, hover:underline) can override it. */
 @layer base {
   a {
     color: var(--color-text-link);

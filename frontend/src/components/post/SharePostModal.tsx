@@ -20,7 +20,6 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
   const [caption, setCaption] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Nếu Modal không mở thì không render gì cả
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
@@ -29,7 +28,6 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
     try {
       await postService.share(post.id, caption);
       
-      // Reset form
       toast.success("Chia sẻ thành công");
       setCaption('');
       onClose();
@@ -50,17 +48,13 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
 
   return (
     <div 
-      // Lớp phủ (Overlay): Căn đáy trên Mobile (items-end), căn giữa trên PC (sm:items-center)
       className="fixed inset-0 z-50 flex items-end justify-center p-0 bg-black/60 sm:items-center sm:p-4 pb-0"
       onClick={(e) => {
-        // Đóng Modal khi click ra ngoài vùng xám
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Khung nội dung Modal */}
       <div className="flex flex-col w-full max-w-lg bg-white shadow-2xl rounded-t-2xl sm:rounded-xl max-h-[85dvh] sm:max-h-[90dvh] overflow-hidden">
         
-        {/* Header */}
         <div className="flex items-center justify-between p-3 sm:p-4 border-b border-gray-200 shrink-0">
           <h3 className="text-lg sm:text-xl font-semibold text-gray-900">Chia sẻ bài viết</h3>
           <button 
@@ -74,9 +68,7 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
           </button>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-5">
-          {/* Thông tin người dùng đang chia sẻ */}
           <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm sm:font-semibold">
               Bạn
@@ -87,7 +79,6 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
             </div>
           </div>
 
-          {/* Caption input */}
           <textarea
             className="w-full min-h-[60px] sm:min-h-[80px] text-sm sm:text-base bg-transparent border-none outline-none resize-none placeholder-gray-400 focus:ring-0 text-gray-700"
             placeholder="Hãy nói gì đó về nội dung này..."
@@ -97,9 +88,7 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
             autoFocus={window.innerWidth > 640}            
           />
           
-          {/* Box xem trước bài viết gốc */}
           <div className="mt-3 sm:mt-4 border border-gray-200 rounded-xl bg-gray-50 overflow-hidden">
-            {/* Thông tin người đăng bài gốc */}
             <div className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 border-b border-gray-200">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 text-xs sm:text-sm font-medium">
                 {post.user?.userName?.charAt(0).toUpperCase() || 'U'}
@@ -110,13 +99,11 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
               </div>
             </div>
 
-            {/* Nội dung bài viết gốc */}
             <div className="p-2 sm:p-3">
               {post.content && (
                 <p className="text-xs sm:text-sm text-gray-700 whitespace-pre-wrap mb-1 sm:mb-2">{post.content}</p>
               )}
               
-              {/* Hình ảnh bài viết gốc */}
               {post.images && post.images.length > 0 && (
                 <div className={`grid gap-0.5 sm:gap-1 mt-1 sm:mt-2 ${
                   post.images.length === 1 ? 'grid-cols-1' :
@@ -140,7 +127,6 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
                 </div>
               )}
 
-              {/* Hashtags */}
               {post.hashtags && post.hashtags.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-1 sm:mt-2">
                   {post.hashtags.map((tag, idx) => (
@@ -150,7 +136,6 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
               )}
             </div>
 
-            {/* Thống kê */}
             <div className="flex items-center gap-2 sm:gap-4 px-2 sm:px-3 py-1.5 sm:py-2 border-t border-gray-200 text-[10px] sm:text-xs text-gray-500">
               <span>{post.likesCount} thích</span>
               <span>{post.commentsCount} bình luận</span>
@@ -158,15 +143,8 @@ const SharePostModal: React.FC<SharePostModalProps> = ({
             </div>
           </div>
 
-          {/* Error message */}
-          {/* {error && (
-            <div className="mt-2 sm:mt-3 p-2 sm:p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-xs sm:text-sm text-red-600">{error}</p>
-            </div>
-          )} */}
         </div>
 
-        {/* Footer */}
         <div className="flex justify-end gap-2 sm:gap-3 p-3 sm:p-4 pt-2 sm:pt-4 border-t border-gray-100 shrink-0 bg-white">
           <button 
             onClick={onClose} 

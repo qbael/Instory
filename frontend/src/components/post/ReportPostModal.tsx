@@ -26,7 +26,6 @@ export function ReportPostModal({
   const [isFetchingReasons, setIsFetchingReasons] = useState(false);
   const [selectedReasonCode, setSelectedReasonCode] = useState<string>("");
 
-  // Fetch report reasons when modal opens
   useEffect(() => {
     if (!isOpen) return;
 
@@ -52,7 +51,6 @@ export function ReportPostModal({
       return;
     }
 
-    // Check if custom reason is selected but no detail provided
     if (selectedReasonCode === "other" && !reasonDetail.trim()) {
       toast.error("Vui lòng nhập lý do chi tiết");
       return;
@@ -81,7 +79,6 @@ export function ReportPostModal({
   };
 
   const handleClose = () => {
-    // Reset state
     setSelectedReasonId(null);
     setReasonDetail("");
     setSelectedReasonCode("");
@@ -100,7 +97,6 @@ export function ReportPostModal({
       size="md"
     >
       <div className="flex h-full flex-col overflow-hidden">
-        {/* Header warning - fixed */}
         <div className="flex-shrink-0 border-b border-border px-5 pt-5 pb-4">
           <div className="flex gap-3 rounded-lg bg-error/10 p-3">
             <AlertTriangle className="h-5 w-5 flex-shrink-0 text-error" />
@@ -110,9 +106,7 @@ export function ReportPostModal({
           </div>
         </div>
 
-        {/* Content - scrollable */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {/* Loading state */}
           {isFetchingReasons ? (
             <div className="flex items-center justify-center py-8">
               <Loader className="h-5 w-5 animate-spin text-text-secondary" />
@@ -123,7 +117,6 @@ export function ReportPostModal({
             </p>
           ) : (
             <>
-              {/* Report Reasons */}
               <div className="mb-4">
                 <label className="mb-3 block text-sm font-semibold text-text-primary">
                   Lý do báo cáo
@@ -161,7 +154,6 @@ export function ReportPostModal({
                 </div>
               </div>
 
-              {/* Custom reason textarea */}
               {selectedReasonCode === "other" && (
                 <div className="mb-2">
                   <label className="mb-2 block text-sm font-medium text-text-primary">
@@ -184,7 +176,6 @@ export function ReportPostModal({
           )}
         </div>
 
-        {/* Action buttons - fixed */}
         <div className="flex-shrink-0 border-t border-border px-5 py-4 bg-bg-primary">
           <div className="flex gap-2">
             <Button

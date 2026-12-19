@@ -66,7 +66,6 @@ export default function RegisterPage() {
 
   return (
     <>
-      {/* Form card */}
       <div className="rounded-xl border border-border bg-bg-card px-8 py-10">
         <h2 className="mb-1 text-center text-lg font-semibold text-text-primary">
           Tạo tài khoản của bạn
@@ -107,7 +106,6 @@ export default function RegisterPage() {
             autoComplete="name"
           />
 
-          {/* Password + strength indicator */}
           <div>
             <Input
               {...register('password')}
@@ -132,7 +130,6 @@ export default function RegisterPage() {
               }
             />
 
-            {/* Password strength bar */}
             {strength && watchedPassword.length > 0 && (
               <div className="mt-2 flex items-center gap-3">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
@@ -189,7 +186,6 @@ export default function RegisterPage() {
         </form>
       </div>
 
-      {/* Login link card */}
       <div className="mt-3 rounded-xl border border-border bg-bg-card px-8 py-5 text-center text-sm">
         Đã có tài khoản?{' '}
         <Link

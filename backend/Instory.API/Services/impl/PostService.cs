@@ -54,7 +54,6 @@ public class PostService : IPostService
 
             User = new UserDTO
             {
-                // Id = p.User.Id,
                 UserName = p.User.UserName ?? string.Empty,
                 AvatarUrl = p.User.AvatarUrl,
                 FullName = p.User.FullName,
@@ -74,19 +73,16 @@ public class PostService : IPostService
 
     public async Task<PostResponseDTO> CreatePostAsync(int userId, CreatePostRequestDTO request)
     {
-        // 0. Kiểm tra dữ liệu ở server, không tin client: phải có nội dung hoặc ít nhất 1 ảnh, ảnh đúng định dạng
         var validImages = request.Images?.Where(f => f.Length > 0).ToList() ?? [];
         if (string.IsNullOrWhiteSpace(request.Content) && validImages.Count == 0)
             throw new BadRequestException("Bài viết phải có nội dung hoặc ít nhất một ảnh.");
         if (validImages.Any(f => !AllowedImageTypes.Contains(f.ContentType)))
             throw new BadRequestException("File không hợp lệ (chỉ chấp nhận jpg, png, webp, gif).");
 
-        // 1. Khởi tạo Transaction để đảm bảo tính toàn vẹn dữ liệu
         await _unitOfWork.BeginTransactionAsync();
 
         try
         {
-            // 2. Tạo Post mới
             var post = new Post
             {
                 UserId = userId,
@@ -95,28 +91,24 @@ public class PostService : IPostService
             };
 
             await _postRepository.AddAsync(post);
-            await _unitOfWork.SaveChangesAsync(); // Lưu Post trước để có PostId cho việc lưu ảnh
+            await _unitOfWork.SaveChangesAsync();
 
             await _hashtagService.ProcessHashtagsAsync(post.Id, request.Content ?? string.Empty);
 
-            // 3. Xử lý ảnh song song (Concurrent Upload)
             if (validImages.Count > 0)
             {
-                // Tạo danh sách các tác vụ (Tasks) upload lên S3
                 var uploadTasks = validImages.Select(async (file, index) =>
                 {
-                    // Upload file lên S3
                     var imageUrl = await _mediaService.UploadFileAsync(file, "posts");
 
                     return new PostImage
                     {
                         PostId = post.Id,
                         ImageUrl = imageUrl,
-                        SortOrder = index + 1 // Đảm bảo đúng thứ tự người dùng chọn
+                        SortOrder = index + 1
                     };
                 });
 
-                // Chạy tất cả các tác vụ upload cùng một lúc (Tối ưu tốc độ)
                 PostImage[] postImages = await Task.WhenAll(uploadTasks);
 
                 if (postImages.Any())
@@ -126,25 +118,19 @@ public class PostService : IPostService
                 }
             }
 
-            // 4. Save tất cả thay đổi một lần duy nhất
             await _postRepository.SaveChangesAsync();
 
-            // 5. Nếu mọi thứ thành công (cả DB và S3), xác nhận Transaction
             await _unitOfWork.CommitTransactionAsync();
 
             try { await _notificationService.BroadcastNewPostAsync(post.Id, userId); }
             catch { /* realtime failure must not fail the committed post */ }
 
-            // 6. Map dữ liệu thành Response DTO và trả về
             return MapToResponseDTO(post);
         }
         catch (Exception)
         {
-            // Nếu có bất kỳ lỗi gì (S3 sập, sai định dạng, đứt mạng...), hoàn tác toàn bộ DB
-            // Bài viết sẽ KHÔNG bị lưu rác vào database.
             await _unitOfWork.RollbackTransactionAsync();
 
-            // Ném lỗi lên trên để Controller hoặc Exception Middleware xử lý
             throw;
         }
     }
@@ -236,7 +222,6 @@ public class PostService : IPostService
                 UserName = post.User.UserName ?? string.Empty,
                 AvatarUrl = post.User.AvatarUrl,
                 FullName = post.User.FullName,
-                // CreatedAt = post.User.CreatedAt
             },
             Images = post.PostImages
             .OrderBy(pi => pi.SortOrder)
@@ -270,7 +255,6 @@ public class PostService : IPostService
 
             post.UpdatedAt = DateTime.UtcNow;
 
-            // Update content
             var oldContent = post.Content ?? "";
             if (request.Content != null && request.Content != oldContent)
             {
@@ -278,7 +262,6 @@ public class PostService : IPostService
                 await _hashtagService.UpdateHashtagAsync(post.Id, oldContent, request.Content, post.CreatedAt);
             }
 
-            // remove previous images
             if (request.RemovedImageIds != null && request.RemovedImageIds.Any())
             {
                 var imagesToRemove = post.PostImages
@@ -292,7 +275,6 @@ public class PostService : IPostService
                     var deleteTasks = imagesToRemove.Select(img => _mediaService.DeleteFileAsync(img.ImageUrl));
                     await Task.WhenAll(deleteTasks);
 
-                    // Xóa khỏi tracking list hiện tại để tính SortOrder chính xác
                     foreach (var img in imagesToRemove)
                     {
                         post.PostImages.Remove(img);
@@ -300,7 +282,6 @@ public class PostService : IPostService
                 }
 
             }
-            // Add new img
             if (request.NewImages?.Any() == true)
             {
                 var validImages = request.NewImages.Where(f => f.Length > 0).ToList();
@@ -310,10 +291,8 @@ public class PostService : IPostService
                     throw new BadRequestException("File không hợp lệ (chỉ chấp nhận jpg, png, webp, gif).");
                 }
 
-                // Tìm SortOrder lớn nhất hiện tại
                 int currentMaxSortOrder = post.PostImages.Any() ? post.PostImages.Max(img => img.SortOrder) : 0;
 
-                // Tạo danh sách các tác vụ upload lên S3
                 var uploadTasks = validImages.Select(async (file, index) =>
                 {
                     var imageUrl = await _mediaService.UploadFileAsync(file, "posts");
@@ -322,11 +301,10 @@ public class PostService : IPostService
                     {
                         PostId = post.Id,
                         ImageUrl = imageUrl,
-                        SortOrder = currentMaxSortOrder + index + 1 // Đẩy SortOrder nối tiếp ảnh cũ
+                        SortOrder = currentMaxSortOrder + index + 1
                     };
                 });
 
-                // Chạy upload song song
                 PostImage[] newPostImages = await Task.WhenAll(uploadTasks);
 
                 if (newPostImages.Any())
@@ -355,11 +333,9 @@ public class PostService : IPostService
 
     public async Task<PaginatedResult<PostResponseDTO>> GetUserLikedPostsAsync(int targetUserId, int currentUserId, int page, int pageSize)
     {
-        // Lấy danh sách bài viết mà targetUser đã like (qua bảng Likes)
         var query = _likeRepository.GetLikedPostsByUserQueryable(targetUserId);
         var paginated = await PaginatedResult<Post>.CreateAsync(query, page, pageSize);
 
-        // Check bài nào currentUser đã like (để hiển thị trạng thái tim đỏ)
         var likedPostIds = await _likeRepository.GetLikePostIdsByUserIdAsync(currentUserId);
 
         return paginated.Map(p => new PostResponseDTO
@@ -437,7 +413,6 @@ public class PostService : IPostService
             Post = new PostResponseDTO
             {
                 Id = p.Id,
-                // UserId = p.UserId,
                 Content = p.Content,
                 LikesCount = p.LikeCount,
                 CommentsCount = p.CommentCount,
@@ -485,7 +460,6 @@ public class PostService : IPostService
                 CommentsCount = s.Post.CommentCount,
                 SharesCount = s.Post.ShareCount,
                 CreatedAt = s.Post.CreatedAt,
-                // IsLiked sẽ gán sau
 
                 User = new UserDTO
                 {

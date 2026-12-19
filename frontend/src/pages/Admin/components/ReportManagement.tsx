@@ -67,7 +67,6 @@ export function ReportManagement() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div
@@ -83,7 +82,6 @@ export function ReportManagement() {
         </div>
       </div>
 
-      {/* Report cards */}
       <div className="space-y-4">
         {reports.map((report) => {
           const isProcessing = resolvingId === report.id;
@@ -94,7 +92,6 @@ export function ReportManagement() {
               style={{ borderLeft: '3px solid #f59e0b' }}
             >
               <div className="p-4">
-                {/* Reporter info */}
                 <div className="flex items-center gap-2 mb-3">
                   <div
                     className="flex items-center gap-1.5 rounded-full px-2.5 py-1"
@@ -111,7 +108,6 @@ export function ReportManagement() {
                   <span className="text-xs text-text-secondary">{timeAgo(report.createdAt)}</span>
                 </div>
 
-                {/* Reason */}
                 {report.reason && (
                   <div
                     className="mb-3 rounded-xl px-3 py-2.5 text-sm"
@@ -125,7 +121,6 @@ export function ReportManagement() {
                   </div>
                 )}
 
-                {/* Post preview */}
                 <div className="mb-4 rounded-xl border border-border p-3 bg-bg">
                   <div className="flex items-start gap-3">
                     <Avatar
@@ -151,7 +146,6 @@ export function ReportManagement() {
                   </div>
                 </div>
 
-                {/* Actions */}
                 <div className="flex gap-2">
                   <Button
                     variant="secondary"

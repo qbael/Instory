@@ -11,8 +11,6 @@ import { timeAgo } from '@/utils/formatDate';
 import { cn } from '@/utils/cn';
 import type { Notification, NotificationType } from '@/types';
 
-// ─── Icon badge config ────────────────────────────────────────────────────────
-
 const iconConfig: Record<
   NotificationType,
   { icon: React.ElementType; bg: string; text: string }
@@ -34,8 +32,6 @@ const actionText: Record<NotificationType, string> = {
   PostSaved:             'đã lưu bài viết của bạn.',
 };
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 function getInitials(name: string | null): string {
   if (!name) return '?';
   return name
@@ -53,7 +49,6 @@ function getNavigateTo(n: Notification): string | undefined {
       return n.actorUsername ? `/profile/${n.actorUsername}` : undefined;
     case 'NewMessage':
       return '/chat';
-    // PostLiked / PostCommented / PostSaved: chưa có route post
     default:
       return undefined;
   }
@@ -61,8 +56,6 @@ function getNavigateTo(n: Notification): string | undefined {
 
 const isPostNotification = (type: NotificationType) =>
   type === 'PostLiked' || type === 'PostCommented' || type === 'PostSaved';
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 interface NotificationItemProps {
   notification: Notification;
@@ -89,7 +82,6 @@ export const NotificationItem = memo(function NotificationItem({
         n.isRead ? 'hover:bg-bg' : 'bg-primary/5 hover:bg-primary/10',
       )}
     >
-      {/* Avatar + icon badge */}
       <div className="relative shrink-0">
         {n.actorAvatar ? (
           <img
@@ -115,7 +107,6 @@ export const NotificationItem = memo(function NotificationItem({
         )}
       </div>
 
-      {/* Text */}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-snug text-text-primary">
           {n.actorName && (
@@ -128,12 +119,10 @@ export const NotificationItem = memo(function NotificationItem({
         </p>
       </div>
 
-      {/* Post thumbnail slot (PostLiked / PostCommented / PostSaved) */}
       {isPostNotification(n.type) && (
         <div className="h-11 w-11 shrink-0 rounded-sm bg-border" />
       )}
 
-      {/* Unread dot */}
       {!n.isRead && !isPostNotification(n.type) && (
         <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
       )}

@@ -90,7 +90,6 @@ export default function EditProfilePage() {
     <div className="mx-auto max-w-lg">
       <h1 className="mb-6 text-xl font-semibold">Chỉnh sửa hồ sơ</h1>
 
-      {/* Avatar section */}
       <div className="mb-8 flex items-center gap-6 rounded-xl bg-bg-card/80 p-5">
         <div className="relative">
           <Avatar
@@ -125,7 +124,6 @@ export default function EditProfilePage() {
         />
       </div>
 
-      {/* Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <Input
           {...register('userName')}

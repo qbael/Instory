@@ -39,7 +39,6 @@ public class SharePostFlowIntegrationTests
         post.ShareCount.Should().Be(1);
         (await ctx.SharePosts.CountAsync(s => s.PostId == 100 && s.UserId == 2)).Should().Be(1);
 
-        // Second share by same user → reject
         var act = async () => await service.SharePostAsync(100, 2, new SharePostDto { Caption = "again" });
         await act.Should().ThrowAsync<BadRequestException>();
 

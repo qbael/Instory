@@ -22,9 +22,6 @@ interface PostCardProps {
 }
 
 function renderCaption(content: string) {
-  // \p{L} khớp với bất kỳ ký tự chữ cái nào trong bất kỳ ngôn ngữ nào
-  // \p{N} khớp với bất kỳ con số nào
-  // Cần thêm flag 'u' ở cuối Regex
   const regex = /(#[\p{L}\p{N}_]+)/gu; 
 
   return content.split(regex).map((part, i) => {
@@ -52,18 +49,16 @@ export const PostCard = memo(function PostCard({
   const [isDeleting, setIsDeleting] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null); // Reference close menu when click outside
+  const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   const currentUser = useAppSelector((s) => s.auth.user);
 
-  // Check if current user owns the post
   const isOwnPost = currentUser && post.userId === currentUser.id;
 
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  // Handle delete post
   const handleDeletePost = async () => {
     const confirmed = await ConfirmDialog.show({
       title: "Xóa bài viết",
@@ -79,8 +74,6 @@ export const PostCard = memo(function PostCard({
       await postService.delete(post.id);
       toast.success("Bài viết đã được xóa");
       setShowMenu(false);
-      // Optionally, you can trigger a refresh of the feed here
-      // by calling a callback or dispatching a Redux action
       onDeleteSuccess(post.id);
     } catch (error) {
       toast.error("Lỗi khi xóa bài viết");
@@ -90,19 +83,16 @@ export const PostCard = memo(function PostCard({
     }
   };
 
-  // Handle report post
   const handleReportPost = () => {
     setShowReportModal(true);
     setShowMenu(false);
   };
 
-  // Handle edit post
   const handleEditPost = () => {
     navigate(`/post/${post.id}/edit`);
     setShowMenu(false);
   };
 
-  // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -119,7 +109,6 @@ export const PostCard = memo(function PostCard({
 
   return (
     <article className="overflow-hidden rounded-lg border border-border bg-bg-card">
-      {/* Header */}
       <div className="flex items-center gap-3 px-3 py-2.5">
         <Link to={`/profile/${post.user.userName}`}>
           <Avatar
@@ -152,7 +141,6 @@ export const PostCard = memo(function PostCard({
             <MoreHorizontal className="h-5 w-5" />
           </button>
 
-          {/* Dropdown Menu */}
           {showMenu && (
             <div className="absolute right-7 top-1 mt-1 w-48 rounded-md border border-border bg-bg-card shadow-lg z-10">
               {isOwnPost ? (
@@ -192,7 +180,6 @@ export const PostCard = memo(function PostCard({
         </div>
       </div>
 
-      {/* Image carousel */}
       {post.images && post.images.length > 0 && (() => {
         const imgs = post.images;
         const hasMultiple = imgs.length > 1;
@@ -246,7 +233,6 @@ export const PostCard = memo(function PostCard({
         onClose={() => setIsLightboxOpen(false)}
       />
 
-      {/* Actions */}
       <PostActions
         postId={post.id}
         isLiked={post.isLiked}
@@ -259,7 +245,6 @@ export const PostCard = memo(function PostCard({
         onShare={() => {setShowShareModal(true)}}
       />
 
-      {/* Caption */}
       {post.content && (
         <div className="px-3 pb-2">
           <p className="text-sm">
@@ -274,7 +259,6 @@ export const PostCard = memo(function PostCard({
         </div>
       )}
 
-      {/* Comments */}
       {showComments && (
         <CommentSection
           postId={post.id}
@@ -284,7 +268,6 @@ export const PostCard = memo(function PostCard({
         />
       )}
 
-      {/* Report Modal */}
       <ReportPostModal
         postId={post.id}
         isOpen={showReportModal}

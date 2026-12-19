@@ -188,7 +188,7 @@ public class InstoryDbContext(DbContextOptions<InstoryDbContext> options) : Iden
         .HasOne(pr => pr.ReportReason)
         .WithMany(rr => rr.PostReports)
         .HasForeignKey(pr => pr.ReasonId)
-        .OnDelete(DeleteBehavior.Restrict); // không xóa nếu đang được sử dụng
+        .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<PostReport>()
         .Property(x => x.Status)

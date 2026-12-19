@@ -4,7 +4,6 @@ import { PostDetailModal } from './PostDetailModal';
 import { Heart, MessageCircle } from 'lucide-react';
 
 
-// Thêm định nghĩa Props để truyền các hàm xử lý từ component cha xuống Modal
 interface PostGridProps {
   posts: Post[];    
   onLikeToggle?: (postId: number) => void;
@@ -18,7 +17,6 @@ const PostGrid = memo(function PostGrid({
   onCommentAdded,
   onDeleted
 }: PostGridProps) {
-  // State để lưu trữ bài viết đang được chọn để hiển thị trên Modal
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
   return (
@@ -27,9 +25,7 @@ const PostGrid = memo(function PostGrid({
         {posts.map((post) => (
           <div
             key={post.id}
-            // Mở modal khi click vào bài viết
             onClick={() => setSelectedPost(post)}
-            // Đổi từ Link sang div, thêm cursor-pointer để hiển thị con trỏ chuột dạng tay
             className="group relative aspect-square overflow-hidden rounded bg-border cursor-pointer"
           >
             {post.images?.[0]?.imageUrl ? (
@@ -59,19 +55,16 @@ const PostGrid = memo(function PostGrid({
         ))}
       </div>
 
-      {/* Chỉ render Modal khi có một post được chọn */}
       {selectedPost && (
         <PostDetailModal
           post={selectedPost}
-          // Lấy trạng thái isLiked từ component cha, hoặc nếu post có sẵn trường isLiked thì bạn truyền selectedPost.isLiked
           isLiked={selectedPost.isLiked} 
-          // Đóng modal bằng cách set selectedPost về null
           onClose={() => setSelectedPost(null)}
           onLikeToggle={() => onLikeToggle?.(selectedPost.id)}
           onCommentAdded={onCommentAdded}
           onDeleted={() => {
             onDeleted?.(selectedPost.id);
-            setSelectedPost(null); // Đóng modal sau khi xóa thành công
+            setSelectedPost(null);
           }}
         />
       )}

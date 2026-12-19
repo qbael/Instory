@@ -16,27 +16,23 @@ public class CommentsController : ControllerBase
         _commentService = commentService;
     }
 
-    //Get    
     [HttpGet]
     public async Task<IActionResult> GetComments(
         int postId,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 10)
     {
-        // Validate cơ bản
         if (pageNumber < 1 || pageSize < 1)
         {
             return BadRequest("Page và PageSize phải lớn hơn 0.");
         }
 
-        // Gọi Service
         var result = await _commentService.GetCommentsAsync(postId, pageNumber, pageSize);
 
         return Ok(result);
     }
 
-    // POST: api/v1/posts/1/comments
-    [Authorize] // require login
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> AddComment(int postId, [FromBody] CreateCommentRequestDTO dto)
     {
@@ -58,7 +54,6 @@ public class CommentsController : ControllerBase
 
         var result = await _commentService.AddCommentAsync(userId, postId, request);
 
-        // Service trả null khi bài không tồn tại, đã xóa hoặc tắt bình luận
         if (result == null)
         {
             return BadRequest(new ServiceResponse<string>
@@ -76,8 +71,7 @@ public class CommentsController : ControllerBase
         });
     }
 
-    // DELETE: api/v1/posts/1/comments/5
-    [Authorize] // require login
+    [Authorize]
     [HttpDelete("{commentId}")]
     public async Task<IActionResult> DeleteComment(int commentId)
     {

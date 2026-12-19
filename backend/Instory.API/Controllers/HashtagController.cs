@@ -14,7 +14,6 @@ public class HashtagController : ControllerBase
         _hashtagService = hashtagService;
     }
 
-    //api/v1/hashtags/trending?top=10
     [HttpGet("trending")]
     public async Task<IActionResult> GetTrendingHashtags([FromQuery] int top = 10)
     {
@@ -22,7 +21,6 @@ public class HashtagController : ControllerBase
         return Ok(result);
     }
 
-    //api/v1/hashtags/search?query=test&limit=10
     [HttpGet("search")]
     public async Task<IActionResult> SearchHashtags([FromQuery] string query, [FromQuery] int limit = 10)
     {

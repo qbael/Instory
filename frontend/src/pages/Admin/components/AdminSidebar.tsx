@@ -57,7 +57,6 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
         border: '1px solid rgba(99,102,241,0.2)',
       }}
     >
-      {/* Header */}
       <div className="px-5 pt-6 pb-5" style={{ borderBottom: '1px solid rgba(99,102,241,0.2)' }}>
         <div className="flex items-center gap-3 mb-4">
           <div
@@ -72,7 +71,6 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
           </div>
         </div>
 
-        {/* Admin info */}
         {user && (
           <div
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
@@ -87,7 +85,6 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
         )}
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -110,7 +107,6 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
                 border: '1px solid transparent',
               }}
             >
-              {/* Active indicator bar */}
               {isActive && (
                 <span
                   className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-6 rounded-r-full"
@@ -143,7 +139,6 @@ export function AdminSidebar({ activeTab, onTabChange }: AdminSidebarProps) {
         })}
       </nav>
 
-      {/* Footer */}
       <div className="px-3 pb-4" style={{ borderTop: '1px solid rgba(99,102,241,0.2)', paddingTop: '1rem' }}>
         <button
           onClick={handleLogout}

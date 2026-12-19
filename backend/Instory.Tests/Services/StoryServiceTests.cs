@@ -129,8 +129,6 @@ public class StoryServiceTests : IDisposable
         view.Should().NotBeNull();
     }
 
-    // GetFeedAsync
-
     [Fact]
     public async Task GetFeedAsync_ReturnsEmptyList_WhenNoStories()
     {
@@ -193,8 +191,6 @@ public class StoryServiceTests : IDisposable
         result[0].Stories[1].IsViewed.Should().BeFalse();
     }
 
-    // GetUserStoriesAsync
-
     [Fact]
     public async Task GetUserStoriesAsync_ReturnsNull_WhenNoStories()
     {
@@ -228,8 +224,6 @@ public class StoryServiceTests : IDisposable
         result.User.Id.Should().Be(3);
     }
 
-    // GetAllAsync
-
     [Fact]
     public async Task GetAllAsync_ReturnsMappedPaginatedResult()
     {
@@ -247,8 +241,6 @@ public class StoryServiceTests : IDisposable
         result.TotalCount.Should().Be(1);
         result.Data.First().Id.Should().Be(7);
     }
-
-    // GetArchiveAsync
 
     [Fact]
     public async Task GetArchiveAsync_ReturnsMappedPaginatedResult()
@@ -268,8 +260,6 @@ public class StoryServiceTests : IDisposable
         result.Data.First().Id.Should().Be(8);
         result.Data.First().MediaType.Should().Be("Video");
     }
-
-    // CreateAsync — file validation
 
     [Fact]
     public async Task CreateAsync_Throws_WhenUnsupportedMimeType()
@@ -291,7 +281,7 @@ public class StoryServiceTests : IDisposable
     {
         var fileMock = new Mock<Microsoft.AspNetCore.Http.IFormFile>();
         fileMock.Setup(f => f.ContentType).Returns("image/png");
-        fileMock.Setup(f => f.Length).Returns(11L * 1024 * 1024); // 11 MB
+        fileMock.Setup(f => f.Length).Returns(11L * 1024 * 1024);
 
         var dto = new Instory.API.DTOs.Story.CreateStoryDto { File = fileMock.Object, Caption = null };
 
@@ -306,7 +296,7 @@ public class StoryServiceTests : IDisposable
     {
         var fileMock = new Mock<Microsoft.AspNetCore.Http.IFormFile>();
         fileMock.Setup(f => f.ContentType).Returns("video/mp4");
-        fileMock.Setup(f => f.Length).Returns(5L * 1024 * 1024); // 5 MB
+        fileMock.Setup(f => f.Length).Returns(5L * 1024 * 1024);
 
         var dto = new Instory.API.DTOs.Story.CreateStoryDto { File = fileMock.Object, Caption = null };
 

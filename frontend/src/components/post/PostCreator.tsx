@@ -48,7 +48,6 @@ export function PostCreator() {
 
     if (accepted.length === 0) return;
 
-    // append files and generate previews
     accepted.forEach((file) => {
       setImageFiles((prev) => [...prev, file]);
       const reader = new FileReader();
@@ -58,7 +57,6 @@ export function PostCreator() {
       reader.readAsDataURL(file);
     });
 
-    // focus to first image when new images are added
     setCurrentIndex(0);
   }, []);
 
@@ -100,7 +98,6 @@ export function PostCreator() {
   }, []);
 
   useEffect(() => {
-    // clamp currentIndex when previews change
     setCurrentIndex((ci) => {
       if (imagePreviews.length === 0) return 0;
       return Math.min(ci, imagePreviews.length - 1);
@@ -127,11 +124,9 @@ export function PostCreator() {
 
       formData.append("AllowComment", "true");
 
-      // append multiple images (backend should accept repeated 'images' fields)
       imageFiles.forEach((f) => formData.append("Images", f));
 
       await postService.create(formData);
-      // console.log("FormData to submit:");
       toast.success("Đã tạo bài viết!");
       handleClose();
       window.dispatchEvent(new CustomEvent("post-created"));
@@ -150,13 +145,11 @@ export function PostCreator() {
       size="md"
     >
       <div className="p-5">
-        {/* User info */}
         <div className="mb-4 flex items-center gap-3">
           <Avatar src={user?.avatarUrl} alt={user?.userName ?? ""} size="sm" />
           <span className="text-sm font-semibold">{user?.userName}</span>
         </div>
 
-        {/* Caption */}
         <textarea
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
@@ -176,7 +169,6 @@ export function PostCreator() {
           {caption.length}/{MAX_CAPTION}
         </p>
 
-        {/* Image upload / preview */}
         {imagePreviews.length > 0 ? (
           <div className="relative mb-4">
             <div className="relative flex items-center justify-center overflow-hidden rounded-lg px-4">
@@ -277,7 +269,6 @@ export function PostCreator() {
           multiple
         />
 
-        {/* Visible image button + Submit */}
         <div className="mb-3 flex items-center gap-2">
           <Button
             onClick={() => fileRef.current?.click()}
@@ -304,7 +295,6 @@ export function PostCreator() {
           size="lg"
           isLoading={isSubmitting}
           disabled={!caption.trim() && imageFiles.length === 0}
-          // className="bg-[var(--color-accent)] hover hover:bg-[var(--color-accent-hover)]"
         >
           Đăng
         </Button>

@@ -203,7 +203,7 @@ public class AdminServiceTests
         });
 
         result.Code.Should().Be("spam");
-        result.Severity.Should().Be(1); // defaults to 1 when input <=0
+        result.Severity.Should().Be(1);
     }
 
     [Fact]
