@@ -117,10 +117,10 @@ public class AuthController : ControllerBase
     [HttpGet("me")]
     public async Task<IActionResult> GetCurrentUser()
     {
-        var userName = User.Identity?.Name;
-        if (string.IsNullOrEmpty(userName)) return Unauthorized();
+        var userId = User.GetUserId();
+        if (userId == 0) return Unauthorized();
         
-        var result = await _authService.GetCurrentUserAsync(userName);
+        var result = await _authService.GetCurrentUserAsync(userId);
         if (!result.Success) return StatusCode(result.StatusCode, new { result.Message });
         
         return Ok(new

@@ -127,11 +127,11 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task GetCurrentUserAsync_ReturnsNotFound_WhenUsernameDoesNotExist()
+    public async Task GetCurrentUserAsync_ReturnsNotFound_WhenUserDoesNotExist()
     {
-        _userManagerMock.Setup(m => m.FindByNameAsync("ghost")).ReturnsAsync((User?)null);
+        _userManagerMock.Setup(m => m.FindByIdAsync("99")).ReturnsAsync((User?)null);
 
-        var result = await _sut.GetCurrentUserAsync("ghost");
+        var result = await _sut.GetCurrentUserAsync(99);
 
         result.Success.Should().BeFalse();
         result.StatusCode.Should().Be(404);
@@ -141,9 +141,9 @@ public class AuthServiceTests
     public async Task GetCurrentUserAsync_ReturnsForbidden_WhenUserBlocked()
     {
         var user = new User { Id = 1, UserName = "u", IsBlocked = true };
-        _userManagerMock.Setup(m => m.FindByNameAsync("u")).ReturnsAsync(user);
+        _userManagerMock.Setup(m => m.FindByIdAsync("1")).ReturnsAsync(user);
 
-        var result = await _sut.GetCurrentUserAsync("u");
+        var result = await _sut.GetCurrentUserAsync(1);
 
         result.Success.Should().BeFalse();
         result.StatusCode.Should().Be(403);
@@ -153,10 +153,10 @@ public class AuthServiceTests
     public async Task GetCurrentUserAsync_ReturnsDto_WhenUserActive()
     {
         var user = new User { Id = 1, UserName = "u", IsBlocked = false };
-        _userManagerMock.Setup(m => m.FindByNameAsync("u")).ReturnsAsync(user);
+        _userManagerMock.Setup(m => m.FindByIdAsync("1")).ReturnsAsync(user);
         _userManagerMock.Setup(m => m.GetRolesAsync(user)).ReturnsAsync(new List<string> { "User" });
 
-        var result = await _sut.GetCurrentUserAsync("u");
+        var result = await _sut.GetCurrentUserAsync(1);
 
         result.Success.Should().BeTrue();
         result.Data.Should().NotBeNull();

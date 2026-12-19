@@ -336,9 +336,9 @@ public class AuthService : IAuthService
         };
     }
 
-    public async Task<ServiceResponse<GetCurrentUserDto>> GetCurrentUserAsync(string userName)
+    public async Task<ServiceResponse<GetCurrentUserDto>> GetCurrentUserAsync(int userId)
     {
-        var user = await _userManager.FindByNameAsync(userName);
+        var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user == null) return new ServiceResponse<GetCurrentUserDto>() { Success = false, Message = "User not found", StatusCode = 404 };
         
         if (user.IsBlocked) return new ServiceResponse<GetCurrentUserDto>() { Success = false, Message = "User account is deactivated", StatusCode = 403 };
