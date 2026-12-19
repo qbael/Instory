@@ -23,6 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/DropdownMenu';
+import { FriendsModal } from '@/components/profile/FriendsModal';
 import { ProfileHighlights } from '@/components/profile/ProfileHighlights';
 import { StoryViewer } from '@/components/story/StoryViewer';
 import { highlightService } from '@/services/highlightService';
@@ -87,6 +88,7 @@ export default function ProfilePage() {
   } = usePosts(profile?.id ? { likedByUserId: profile.id } : 'none');
 
   const [tab, setTab] = useState<Tab>('posts');
+  const [friendsOpen, setFriendsOpen] = useState(false);
   const [unfriendDialogOpen, setUnfriendDialogOpen] = useState(false);
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
 
@@ -181,6 +183,9 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-[935px]">
+      {friendsOpen && (
+        <FriendsModal userId={profile.id} onClose={() => setFriendsOpen(false)} />
+      )}
       <header className="px-4 pt-6 pb-2">
         <div className="flex gap-6">
           <div className="group relative shrink-0">
@@ -255,7 +260,11 @@ export default function ProfilePage() {
                 <strong>{profile.postsCount}</strong>{' '}
                 bài viết
               </span>
-              <button type="button" className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setFriendsOpen(true)}
+                className="cursor-pointer hover:underline"
+              >
                 <strong>{profile.friendsCount.toLocaleString()}</strong>{' '}
                 bạn bè
               </button>

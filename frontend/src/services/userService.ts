@@ -8,6 +8,7 @@ import type {
   Hashtag,
   Post,
 } from '@/types';
+import type { Friend } from '@/types/chat';
 
 const BASE = 'v1/profile';
 
@@ -26,8 +27,8 @@ export const userService = {
     });
   },
 
-  getFriends(userId: number, params?: PaginationParams) {
-    return api.get<PaginatedResponse<User>>(`v1/users/${userId}/friends`, { params });
+  getFriends(userId: number) {
+    return api.get<Friend[]>(`v1/friendship/${userId}/friends`);
   },
 
   getSuggested() {

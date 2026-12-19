@@ -85,4 +85,11 @@ public class FriendshipController : ControllerBase
         var result = await _friendshipService.GetFriendsAsync(currentUserId);
         return Ok(result);
     }
+
+    [HttpGet("{userId:int}/friends")]
+    public async Task<IActionResult> GetUserFriends(int userId)
+    {
+        var result = await _friendshipService.GetFriendsAsync(userId);
+        return Ok(result);
+    }
 }
