@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using Instory.API.DTOs;
 using Instory.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Instory.API.Controllers;
 
 [ApiController]
 [Route("api/v1/posts")]
+[Authorize]
 
 public class PostController : ControllerBase
 {
