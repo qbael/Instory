@@ -132,6 +132,23 @@ export default function ProfilePage() {
     if (profile?.id) { fetchPage(1); fetchSharedPage(1); fetchLikedPage(1); }
   }, [profile?.id, fetchPage, fetchSharedPage, fetchLikedPage]);
 
+  const reloadPosts = useCallback(() => {
+    loadProfile();
+    fetchPage(1);
+  }, [loadProfile, fetchPage]);
+
+  useEffect(() => {
+    window.addEventListener('post-created', reloadPosts);
+    return () => window.removeEventListener('post-created', reloadPosts);
+  }, [reloadPosts]);
+
+  const selectTab = (next: Tab) => {
+    setTab(next);
+    if (next === 'posts') reloadPosts();
+    else if (next === 'liked') fetchLikedPage(1);
+    else fetchSharedPage(1);
+  };
+
   const loadHighlights = useCallback(() => {
     if (!profile?.id) return;
     highlightService
@@ -384,7 +401,7 @@ export default function ProfilePage() {
       <div className="mt-2 flex border-t border-border">
         <TabButton
           active={tab === 'posts'}
-          onClick={() => setTab('posts')}
+          onClick={() => selectTab('posts')}
           icon={<Grid3X3 className="h-3 w-3" />}
           label="Bài viết"
         />
@@ -392,13 +409,13 @@ export default function ProfilePage() {
           <>
             <TabButton
               active={tab === 'liked'}
-              onClick={() => setTab('liked')}
+              onClick={() => selectTab('liked')}
               icon={<Heart className="h-3 w-3" />}
               label="Đã thích"
             />
             <TabButton
               active={tab === 'shared'}
-              onClick={() => setTab('shared')}
+              onClick={() => selectTab('shared')}
               icon={<Send className="h-3 w-3" />}
               label="Đã chia sẻ"
             />
