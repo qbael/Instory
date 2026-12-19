@@ -14,6 +14,7 @@ import {Avatar} from '@/components/ui/Avatar';
 import {chatService} from '@/services/chatService';
 import type {Chat, Friend} from '@/types/chat';
 import {Link} from "react-router";
+import {toast} from "sonner";
 
 function formatTime(iso: string) {
     return new Date(iso).toLocaleTimeString('vi-VN', {
@@ -217,17 +218,23 @@ function ChatWindow({chatId, onBack}: { chatId: number; onBack: () => void }) {
         const trimmed = text.trim();
         if (!trimmed && !preview) return;
 
-        if (preview) {
-            await dispatch(sendMediaMessage({chatId, file: preview.file, content: trimmed || undefined}));
-            setPreview(null);
-        } else {
-            await dispatch(sendMessage({chatId, content: trimmed}));
-        }
         setText('');
+        setPreview(null);
+        try {
+            if (preview) {
+                await dispatch(sendMediaMessage({chatId, file: preview.file, content: trimmed || undefined})).unwrap();
+            } else {
+                await dispatch(sendMessage({chatId, content: trimmed})).unwrap();
+            }
+        } catch {
+            setText((current) => current || text);
+            setPreview((current) => current ?? preview);
+            toast.error('Không gửi được tin nhắn. Vui lòng thử lại.');
+        }
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             handleSend();
         }
